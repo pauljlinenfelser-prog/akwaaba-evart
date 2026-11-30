@@ -1,0 +1,16 @@
+{
+  "id": "./approve.html?app=approve",
+  "name": "Akwaaba Approve",
+  "short_name": "Approve",
+  "description": "Approve greetings before they appear on the Akwaaba wall",
+  "start_url": "./approve.html",
+  "scope": "./approve.html",
+  "display": "standalone",
+  "background_color": "#0b0a09",
+  "theme_color": "#0b0a09",
+  "icons": [
+    { "src": "assets/approve-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/approve-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/approve-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
