@@ -132,8 +132,15 @@ async function load() {
 document.addEventListener("click", async e => {
   const b = e.target.closest("button[data-a]"); if (!b) return;
   const r = rows.find(x => x.id === b.closest(".item").dataset.id); if (!r) return;
-  const a = b.dataset.a;
-  if (a === "delete" && !confirm(`Delete the greeting from "${r.name}" for good? This cannot be undone.`)) return;
+  let a = b.dataset.a;
+  /* Two-step delete on the page itself (pop-up confirm boxes are blocked in some in-app browsers) */
+  if (a === "delete") {
+    b.dataset.a = "delete-yes"; b.textContent = "Yes, delete for good"; b.style.background = "var(--red)"; b.style.color = "#fff";
+    $("msg").textContent = `Tap "Yes, delete for good" to delete "${r.name}". This cannot be undone.`;
+    setTimeout(() => { if (b.dataset.a === "delete-yes") { b.dataset.a = "delete"; b.textContent = "Delete"; b.style.background = b.style.color = ""; } }, 6000);
+    return;
+  }
+  if (a === "delete-yes") a = "delete";
   b.closest(".acts").querySelectorAll("button").forEach(x => x.disabled = true);
   let error;
   if (a === "approve" || a === "hide") {
