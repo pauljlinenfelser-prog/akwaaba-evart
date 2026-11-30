@@ -16,7 +16,7 @@ New greetings and replies are saved online but stay hidden until approved.
 Videos up to 50 MB each; the free Supabase plan holds about 1 GB in total.
 After ROLLBACK, the live site only changes once the files are pushed to GitHub again.
 
-AUTOMATIC CHECK (.githubworkflowskeepalive.yml)
+AUTOMATIC CHECK (.github\workflows\keepalive.yml)
 Every 3 days GitHub visits the database so the free Supabase project never pauses, and checks the video space.
 If space reaches 75% or the database does not answer, the check fails and GitHub emails you.
 See it at: https://github.com/pauljlinenfelser-prog/akwaaba-evart/actions
