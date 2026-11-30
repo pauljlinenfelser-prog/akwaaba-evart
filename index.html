@@ -84,6 +84,7 @@ dialog .share{padding:0 12px 14px;margin:0}
 .langs{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:6px 12px 2px}
 .langs button{min-height:48px;min-width:96px;padding:0 18px;border-radius:12px;border:2px solid var(--gold);background:transparent;color:var(--ink);font:700 17px Archivo,sans-serif;cursor:pointer}
 .langs button[aria-pressed=true]{background:var(--gold);color:#111}
+.draft{text-align:center;color:var(--gold);font-size:14px;margin:6px 12px 0}
 .shareMsg{color:var(--gold);font-size:14px;width:100%;margin:2px 0 0}
 @media(max-width:700px){.two{grid-template-columns:1fr}}
 @media print{nav,header,.kente,.no-print,#wall,#record{display:none!important}body{background:#fff}main{padding:0}}
@@ -99,6 +100,7 @@ dialog .share{padding:0 12px 14px;margin:0}
   <p class="verse" data-t="verse">“Look! How good and how pleasant it is for brothers to dwell together in unity!” —Psalm 133:1</p>
 </header>
 <div class="langs" id="langs" role="group" aria-label="Language"></div>
+<p class="draft" id="draftNote" hidden></p>
 <nav aria-label="Sections">
   <a href="#wall" data-v="wall" data-t="nav1">Watch greetings</a>
   <a href="#record" data-v="record" data-t="nav2">Record yours</a>
@@ -115,7 +117,7 @@ dialog .share{padding:0 12px 14px;margin:0}
       <button type="button" data-s="ghana" aria-pressed="false" data-t="fromGhana">From Ghana</button>
     </div>
     <div class="grid" id="grid"></div>
-    <p class="note" id="demoNote">Demo mode: the first tiles are samples, and greetings you record here stay on this phone only until the online storage is connected.</p>
+    <p class="note" id="demoNote" data-t="demoNote">Demo mode: the first tiles are samples, and greetings you record here stay on this phone only until the online storage is connected.</p>
   </section>
 
   <section id="record" hidden>
@@ -140,10 +142,10 @@ dialog .share{padding:0 12px 14px;margin:0}
       </div>
       <div class="card">
         <div id="learn">
-        <h3 style="margin:0 0 10px">Learn a word</h3>
+        <h3 style="margin:0 0 10px" data-t="learnH">Learn a word</h3>
         <div class="words">
-          <div class="word"><b>Akwaaba</b><i>ah-KWAH-bah</i> — Welcome</div>
-          <div class="word"><b>Medaase</b><i>meh-DAH-see</i> — Thank you</div>
+          <div class="word"><b>Akwaaba</b><i>ah-KWAH-bah</i> — <span data-t="wWelcome">Welcome</span></div>
+          <div class="word"><b>Medaase</b><i>meh-DAH-see</i> — <span data-t="wThanks">Thank you</span></div>
         </div>
         </div>
         <ul class="tips">
@@ -156,8 +158,8 @@ dialog .share{padding:0 12px 14px;margin:0}
   </section>
 
   <section id="card" hidden>
-    <h2>QR card for Gracen and Lilly</h2>
-    <p class="lead no-print">Print these and hand one to each new friend. Scanning it opens this greetings wall.</p>
+    <h2 data-t="cardH2">QR card for Gracen and Lilly</h2>
+    <p class="lead no-print" data-t="cardLead">Print these and hand one to each new friend. Scanning it opens this greetings wall.</p>
     <div class="qrcard">
       <div class="art"><img src="assets/ghana2027.jpg" alt=""></div>
       <div class="body">
@@ -169,7 +171,7 @@ dialog .share{padding:0 12px 14px;margin:0}
       </div>
     </div>
     <div class="row no-print" style="max-width:420px;margin:16px auto 0">
-      <button class="ghost" id="print">Print cards</button>
+      <button class="ghost" id="print" data-t="printBtn">Print cards</button>
     </div>
     <p class="note no-print" id="qrNote"></p>
   </section>
@@ -202,34 +204,88 @@ let side = "evart", mode = "evart", loading = !!db;
 
 const $ = id => document.getElementById(id);
 
-/* ----- Translations. Verses: New World Translation, copied from wol.jw.org. Twi, Ga and Ewe show only verified text (verse + thank-you word); everything else falls back to English. ----- */
+/* ----- Translations. Verses: New World Translation, copied from wol.jw.org.
+   Twi, Ga and Ewe: the verse and the thank-you word are verified. Everything else in those three
+   languages is a DRAFT (v10) and should be checked by a native speaker. Anything missing falls back to English. ----- */
 const LANGS = {
-  en: { pickXender: "Choose Xender in the list that opens.", pickShareit: "Choose SHAREit in the list that opens.", noShare: "Sharing opens your phone's share menu once the site is live. Both phones need the app installed from the app store.",
+  en: { label: "English", pickXender: "Choose Xender in the list that opens.", pickShareit: "Choose SHAREit in the list that opens.", noShare: "Sharing opens your phone's share menu once the site is live. Both phones need the app installed from the app store.",
     fromEvart: "From Evart", fromGhana: "From Ghana", replyBtn: "Send a greeting back to Evart", recH2: "Record your greeting", recH2Reply: "Send a greeting to Evart", recLead: "Keep it under a minute. Say who you are and where you're from.", recBtn: "● Record a video", nameL: "Your name(s)", capL: "Short caption (optional)", retake: "Retake", sendG: "Send greeting", thanks: "Medaase! Your greeting has been added to the wall.", tooLong: "Please keep it under a minute.",
-    sending: "Sending… please keep this page open.", sent: "Medaase! Your greeting was sent. It will appear on the wall once it is approved.", tooBig: "This video is too large (over 50 MB). Please record a shorter one.", sendFail: "Sorry, it did not send. Check your internet connection and try again.", waiting: "Waiting for approval", loading: "Loading greetings…", tip1: "Hold your phone upright, in good light.", tip2: "A quiet room helps them hear you.", tip3: "First names only, please.", cardReply: "You can send a greeting back to Evart too!", emptyG: "No greetings here yet. Be the first!",
-    verse: "“Look! How good and how pleasant it is for brothers to dwell together in unity!” —Psalm 133:1", label: "English", sub: "Greetings from the Evart Congregation", where: "Evart, Michigan, USA → International Convention, Accra, Ghana",
+    sending: "Sending… please keep this page open.", sent: "Medaase! Your greeting was sent. It will appear on the wall once it is approved.", tooBig: "This video is too large (over 50 MB). Please record a shorter one.", sendFail: "Sorry, it did not send. Check your internet connection and try again.", waiting: "Waiting for approval", loading: "Loading greetings…",
+    tip1: "Hold your phone upright, in good light.", tip2: "A quiet room helps them hear you.", tip3: "First names only, please.", cardReply: "You can send a greeting back to Evart too!", emptyG: "No greetings here yet. Be the first!",
+    verse: "“Look! How good and how pleasant it is for brothers to dwell together in unity!” —Psalm 133:1", sub: "Greetings from the Evart Congregation", where: "Evart, Michigan, USA → International Convention, Accra, Ghana",
     nav1: "Watch greetings", nav2: "Record yours", nav3: "QR card", h2: "Greetings to our brothers and sisters in Ghana",
     lead: "Carried to Accra by Gracen and Lilly. Tap any greeting to play it.", close: "Close", copy: "Copy link", copied: "Link copied.",
-    send: "Send video", more: "More apps", card: "Video greetings from your brothers and sisters in Evart, Michigan, USA", scan: "Scan to watch · Medaase!" },
+    send: "Send video", more: "More apps", card: "Video greetings from your brothers and sisters in Evart, Michigan, USA", scan: "Scan to watch · Medaase!",
+    learnH: "Learn a word", wWelcome: "Welcome", wThanks: "Thank you", cardH2: "QR card for Gracen and Lilly", cardLead: "Print these and hand one to each new friend. Scanning it opens this greetings wall.", printBtn: "Print cards",
+    qrPoints: "QR points to: ", qrPreview: "Preview QR: it points to this page. Once the site is live, it will point to the real wall address.", printHint: "If nothing opened, printing works once the site is live on its own address.", qrFail: "QR code could not load",
+    sampleTag: "Sample", onPhone: "On this phone", noVideo: " (sample tile, no video)", demoNote: "Demo mode: the first tiles are samples, and greetings you record here stay on this phone only until the online storage is connected.",
+    shareText: "Akwaaba! Video greetings from your brothers and sisters of the Evart Congregation, Michigan, USA: ", draftNote: "" },
+
   tw: { label: "Twi", verse: "“Hwɛ sɛnea eye na ɛyɛ fɛ sɛ anuanom bom de baakoyɛ tena!” —Dwom 133:1",
-    scan: "Scan to watch · Medaase!", thanks: "Medaase! Your greeting has been added to the wall.", sent: "Medaase! Your greeting was sent. It will appear on the wall once it is approved." },
+    scan: "Scan na hwɛ · Medaase!", thanks: "Medaase! Wɔde wo nkyia no aka ho.",
+    draftNote: "Twi: draft translation, not yet checked. Corrections welcome!",
+    pickXender: "Paw Xender wɔ nea ebue no mu.", pickShareit: "Paw SHAREit wɔ nea ebue no mu.", noShare: "Sɛ site no wɔ intanɛt so a, wobɛtumi de akyɛ. App no hia wɔ fon abien no nyinaa so.",
+    fromEvart: "Efi Evart", fromGhana: "Efi Ghana", replyBtn: "Fa nkyia kɔma Evart", recH2: "Kyere wo nkyia video", recH2Reply: "Fa nkyia kɔma Evart", recLead: "Mma ɛnnware nsen simma baako. Ka wo din ne baabi a wofi.", recBtn: "● Kyere video", nameL: "Wo din", capL: "Asɛm tiawa (sɛ wopɛ a)", retake: "San kyere bio", sendG: "Soma nkyia no", tooLong: "Yɛsrɛ wo, mma ɛnnware nsen simma baako.",
+    sending: "Yɛresoma… yɛsrɛ wo, mma wonnto krataafa yi.", sent: "Medaase! Yɛasoma wo nkyia no. Sɛ wɔpene so a, ɛbɛda adi wɔ ha.", tooBig: "Video yi so dodo (ɛboro 50 MB). Yɛsrɛ wo, kyere tiawa bi.", sendFail: "Kafra, ankɔ. Hwɛ wo intanɛt na san bɔ mmɔden.", waiting: "Ɛretwɛn sɛ wɔbɛpene so", loading: "Ɛreba…",
+    tip1: "Kura wo fon no tee, wɔ hann pa mu.", tip2: "Baabi a ɛyɛ dinn boa ma wɔte wo nne yiye.", tip3: "Wo din a edi kan nko ara, yɛsrɛ wo.", cardReply: "Wobɛtumi de nkyia akɔma Evart nso!", emptyG: "Nkyia biara nni ha mprempren. Di kan!",
+    sub: "Nkyia firi Evart Asafo no", where: "Evart, Michigan, USA → Amanaman Ntam Nhyiam, Accra, Ghana",
+    nav1: "Hwɛ nkyia", nav2: "Kyere wo de", nav3: "QR kaad", h2: "Nkyia ma yɛn nuanom mmarima ne mmaa a wɔwɔ Ghana",
+    lead: "Gracen ne Lilly na wɔde aba Accra. Mia nkyia biara so na hwɛ.", close: "To mu", copy: "Fa link no", copied: "Wɔafa link no.",
+    send: "Soma video no", more: "Apps foforo", card: "Video nkyia firi wo nuanom mmarima ne mmaa a wɔwɔ Evart, Michigan, USA",
+    learnH: "Sua asɛmfua bi", cardH2: "QR kaad ma Gracen ne Lilly", cardLead: "Tintim yeinom na fa baako ma adamfo foforo biara. Sɛ wo scan a, ɛbue nkyia yi.", printBtn: "Tintim kaad no",
+    qrPoints: "QR no kɔ: ", sampleTag: "Nhwɛsoɔ", onPhone: "Wɔ fon yi so", noVideo: " (nhwɛsoɔ, video nni mu)",
+    shareText: "Akwaaba! Video nkyia firi wo nuanom a wɔwɔ Evart Asafo, Michigan, USA: " },
+
   ga: { label: "Ga", verse: "“Kwɛ bɔ ni ehi, kwɛ bɔ ni eyɔɔ fɛo akɛ nyɛmimɛi baafee ekome kɛhi shi!” —Lala 133:1",
-    scan: "Scan to watch · Oyiwaladonn!", thanks: "Oyiwaladonn! Your greeting has been added to the wall.", sent: "Oyiwaladonn! Your greeting was sent. It will appear on the wall once it is approved." },
+    scan: "Scan ni okwɛ · Oyiwaladonn!", thanks: "Oyiwaladonn! Akɛ o atuu lɛ efata he.",
+    draftNote: "Ga: draft translation, not yet checked. Corrections welcome!",
+    pickXender: "Hala Xender yɛ nɔ ni egbele lɛ mli.", pickShareit: "Hala SHAREit yɛ nɔ ni egbele lɛ mli.", noShare: "Kɛ́ site lɛ yɛ intanɛt nɔ lɛ, obaanyɛ otsu. App lɛ he miihia yɛ fon enyɔ lɛ fɛɛ nɔ.",
+    fromEvart: "Kɛjɛ Evart", fromGhana: "Kɛjɛ Ghana", replyBtn: "Ha Evart atuu", recH2: "Fee o atuu video", recH2Reply: "Ha Evart atuu", recLead: "Kaafee minit ekome. Tsɛ o gbɛi kɛ he ni ojɛ.", recBtn: "● Fee video", nameL: "O gbɛi", capL: "Wiemɔ bibioo (kɛ́ osumɔ)", retake: "Fee ekoŋŋ", sendG: "Tsu atuu lɛ", tooLong: "Ofainɛ, kaafee minit ekome.",
+    sending: "Etsuɔ… ofainɛ, kaaŋa baafa nɛɛ.", sent: "Oyiwaladonn! O atuu lɛ eyaa. Kɛ́ akpɛlɛ nɔ lɛ, ana yɛ biɛ.", tooBig: "Video nɛɛ da tsɔ (fe 50 MB). Ofainɛ, fee nɔ ni kumɔ.", sendFail: "Ofainɛ, eyaaa. Kwɛmɔ o intanɛt ni oka ekoŋŋ.", waiting: "Emɛ koni akpɛlɛ nɔ", loading: "Ebaa…",
+    tip1: "Hiɛ o fon lɛ shi tɛŋŋ, yɛ kpɛɛ mli.", tip2: "He ni joo lɛ yeɔ ebuaa ni amɛnu o gbee.", tip3: "O gbɛi klɛŋklɛŋ pɛ, ofainɛ.", cardReply: "Obaanyɛ otsu Evart atuu hu!", emptyG: "Atuu ko bɛ biɛ. Ji mɔ klɛŋklɛŋ!",
+    sub: "Atuu kɛjɛ Evart Asafo lɛ", where: "Evart, Michigan, USA → Majimaji Ateŋ Kpee, Accra, Ghana",
+    nav1: "Kwɛ atuu", nav2: "Fee bo nɔ", nav3: "QR kaad", h2: "Atuu kɛha wɔnyɛmimɛi yɛ Ghana",
+    lead: "Gracen kɛ Lilly kɛba Accra. Ŋmɛɛ atuu fɛɛ atuu nɔ ni okwɛ.", close: "Ŋa", copy: "Kɔ link lɛ", copied: "Akɔ link lɛ.",
+    send: "Tsu video lɛ", more: "Apps krokomɛi", card: "Video atuu kɛjɛ o nyɛmimɛi ni yɔɔ Evart, Michigan, USA",
+    learnH: "Kase wiemɔ ko", cardH2: "QR kaad kɛha Gracen kɛ Lilly", cardLead: "Tintim nɛɛmɛi ni oha nanemɛi hee fɛɛ ekome. Kɛ́ oscan lɛ, egbeleɔ atuu nɛɛ.", printBtn: "Tintim kaadi lɛ",
+    qrPoints: "QR lɛ yaa: ", sampleTag: "Nɔ ni ahwɛɔ", onPhone: "Yɛ fon nɛɛ nɔ", noVideo: " (nɔ ni ahwɛɔ, video bɛ)",
+    shareText: "Akwaaba! Video atuu kɛjɛ o nyɛmimɛi yɛ Evart Asafo, Michigan, USA: " },
+
   ee: { label: "Eʋegbe", verse: "“Kpɔ ale si wònyo eye wòvivinae ɖa ne nɔviwo le afi ɖeka le ɖekawɔwɔ me!” —Psalmo 133:1",
-    scan: "Scan to watch · Akpe!", thanks: "Akpe! Your greeting has been added to the wall.", sent: "Akpe! Your greeting was sent. It will appear on the wall once it is approved." },
-  fr: { pickXender: "Choisissez Xender dans la liste.", pickShareit: "Choisissez SHAREit dans la liste.", noShare: "Le partage ouvre le menu de votre téléphone une fois le site en ligne. L’application doit être installée sur les deux téléphones.",
+    scan: "Scan nàkpɔe · Akpe!", thanks: "Akpe! Wotsɔ wò gbedoname kpe ɖe eŋu.",
+    draftNote: "Eʋegbe: draft translation, not yet checked. Corrections welcome!",
+    pickXender: "Tia Xender le esiwo aʋu la me.", pickShareit: "Tia SHAREit le esiwo aʋu la me.", noShare: "Ne site la le internet dzi la, àte ŋu ama. Ele be app la nanɔ fon eveawo siaa dzi.",
+    fromEvart: "Tso Evart", fromGhana: "Tso Ghana", replyBtn: "Do gbe na Evart", recH2: "Lé wò gbedoname video", recH2Reply: "Do gbe na Evart", recLead: "Megadidi wu miniti ɖeka o. Gblɔ wò ŋkɔ kple afi si nètso.", recBtn: "● Lé video", nameL: "Wò ŋkɔ", capL: "Nya kpui aɖe (ne èdi)", retake: "Gagbugbɔ lée", sendG: "Ɖo gbedoname la ɖa", tooLong: "Taflatse, megadidi wu miniti ɖeka o.",
+    sending: "Míele eɖom ɖa… taflatse, mègatu axa sia o.", sent: "Akpe! Míeɖo wò gbedoname ɖa. Ne wolɔ̃ ɖe edzi la, adze le afi sia.", tooBig: "Video sia lolo akpa (wu 50 MB). Taflatse, lé esi le kpuie.", sendFail: "Taflatse, meyi o. Kpɔ wò internet eye nàgadze agbagba.", waiting: "Le lalam be woalɔ̃ ɖe edzi", loading: "Le vavam…",
+    tip1: "Lé wò fon la tsitre, le kekeli nyui me.", tip2: "Teƒe si ɖi ɖoɖoe naa wosea wò gbe nyuie.", tip3: "Wò ŋkɔ gbãtɔ ko, taflatse.", cardReply: "Àte ŋu aɖo gbedoname ɖe Evart hã!", emptyG: "Gbedoname aɖeke mele afi sia haɖe o. Nye gbãtɔ!",
+    sub: "Gbedoname tso Evart Hame la gbɔ", where: "Evart, Michigan, USA → Dukɔwo Dome Takpekpe, Accra, Ghana",
+    nav1: "Kpɔ gbedonamewo", nav2: "Lé tɔwò", nav3: "QR kard", h2: "Gbedoname na mía nɔviŋutsuwo kple nɔvinyɔnuwo le Ghana",
+    lead: "Gracen kple Lilly tsɔe va Accra. Ƒo gbedoname ɖesiaɖe dzi nàkpɔe.", close: "Tui", copy: "Kɔpi link la", copied: "Wokɔpi link la.",
+    send: "Ɖo video la ɖa", more: "Apps bubuwo", card: "Video gbedoname tso nɔviwò siwo le Evart, Michigan, USA gbɔ",
+    learnH: "Srɔ̃ nya aɖe", cardH2: "QR kard na Gracen kple Lilly", cardLead: "Ta wo eye nàtsɔ ɖeka na xɔlɔ̃ yeye ɖesiaɖe. Ne èscan e la, eʋua gbedonamewo.", printBtn: "Ta kardwo",
+    qrPoints: "QR la yia: ", sampleTag: "Kpɔɖeŋu", onPhone: "Le fon sia dzi", noVideo: " (kpɔɖeŋu, video mele eme o)",
+    shareText: "Akwaaba! Video gbedoname tso nɔviwò siwo le Evart Hame, Michigan, USA gbɔ: " },
+
+  fr: { label: "Français", pickXender: "Choisissez Xender dans la liste.", pickShareit: "Choisissez SHAREit dans la liste.", noShare: "Le partage ouvre le menu de votre téléphone une fois le site en ligne. L’application doit être installée sur les deux téléphones.",
     fromEvart: "D’Evart", fromGhana: "Du Ghana", replyBtn: "Envoyer une salutation à Evart", recH2: "Enregistrez votre salutation", recH2Reply: "Envoyez une salutation à Evart", recLead: "Moins d’une minute. Dites qui vous êtes et d’où vous venez.", recBtn: "● Enregistrer une vidéo", nameL: "Votre prénom", capL: "Courte légende (facultatif)", retake: "Recommencer", sendG: "Envoyer", thanks: "Merci ! Votre salutation a été ajoutée.", tooLong: "Merci de rester sous une minute.",
-    sending: "Envoi en cours… gardez cette page ouverte.", sent: "Merci ! Votre salutation a été envoyée. Elle apparaîtra après validation.", tooBig: "Cette vidéo est trop lourde (plus de 50 Mo). Enregistrez-en une plus courte.", sendFail: "Désolé, l’envoi a échoué. Vérifiez votre connexion et réessayez.", waiting: "En attente de validation", loading: "Chargement des salutations…", tip1: "Tenez votre téléphone droit, dans un endroit éclairé.", tip2: "Un endroit calme aide à bien vous entendre.", tip3: "Prénoms seulement, s’il vous plaît.", cardReply: "Vous pouvez aussi envoyer une salutation à Evart !", emptyG: "Pas encore de salutations ici. Soyez le premier !",
-    verse: "« Oh ! qu’il est bon et qu’il est agréable pour des frères d’habiter unis ensemble ! » —Psaume 133:1", label: "Français", sub: "Salutations de la congrégation d'Evart", where: "Evart, Michigan, États-Unis → Assemblée internationale, Accra, Ghana",
+    sending: "Envoi en cours… gardez cette page ouverte.", sent: "Merci ! Votre salutation a été envoyée. Elle apparaîtra après validation.", tooBig: "Cette vidéo est trop lourde (plus de 50 Mo). Enregistrez-en une plus courte.", sendFail: "Désolé, l’envoi a échoué. Vérifiez votre connexion et réessayez.", waiting: "En attente de validation", loading: "Chargement des salutations…",
+    tip1: "Tenez votre téléphone droit, dans un endroit éclairé.", tip2: "Un endroit calme aide à bien vous entendre.", tip3: "Prénoms seulement, s’il vous plaît.", cardReply: "Vous pouvez aussi envoyer une salutation à Evart !", emptyG: "Pas encore de salutations ici. Soyez le premier !",
+    verse: "« Oh ! qu’il est bon et qu’il est agréable pour des frères d’habiter unis ensemble ! » —Psaume 133:1", sub: "Salutations de la congrégation d'Evart", where: "Evart, Michigan, États-Unis → Assemblée internationale, Accra, Ghana",
     nav1: "Voir les salutations", nav2: "Enregistrer la vôtre", nav3: "Carte QR", h2: "Salutations à nos frères et sœurs du Ghana",
     lead: "Apportées à Accra par Gracen et Lilly. Touchez une salutation pour la regarder.", close: "Fermer", copy: "Copier le lien", copied: "Lien copié.",
-    send: "Envoyer la vidéo", more: "Autres applis", card: "Salutations vidéo de vos frères et sœurs d'Evart, Michigan, États-Unis", scan: "Scannez pour regarder · Merci !" }
+    send: "Envoyer la vidéo", more: "Autres applis", card: "Salutations vidéo de vos frères et sœurs d'Evart, Michigan, États-Unis", scan: "Scannez pour regarder · Merci !",
+    learnH: "Apprenez un mot", wWelcome: "Bienvenue", wThanks: "Merci", cardH2: "Carte QR pour Gracen et Lilly", cardLead: "Imprimez-les et donnez-en une à chaque nouvel ami. En la scannant, on ouvre ce mur de salutations.", printBtn: "Imprimer les cartes",
+    qrPoints: "Le QR mène à : ", qrPreview: "Aperçu : le QR mène à cette page. Une fois le site en ligne, il mènera à la vraie adresse.", printHint: "Si rien ne s’ouvre, l’impression fonctionnera une fois le site en ligne.", qrFail: "Le code QR n’a pas pu se charger",
+    sampleTag: "Exemple", onPhone: "Sur ce téléphone", noVideo: " (exemple, sans vidéo)", demoNote: "Mode démo : les premières vignettes sont des exemples, et les salutations enregistrées ici restent sur ce téléphone tant que le stockage en ligne n’est pas connecté.",
+    shareText: "Akwaaba ! Salutations vidéo de vos frères et sœurs de la congrégation d’Evart, Michigan, États-Unis : " }
 };
 let lang = "en";
 try { const s = localStorage.getItem("akwaabaLang"); if (LANGS[s]) lang = s; } catch (_) {}
 const t = k => (LANGS[lang] && LANGS[lang][k]) || LANGS.en[k];
 function applyLang() {
-  document.documentElement.lang = { en: "en", tw: "en", ga: "en", ee: "en", fr: "fr" }[lang];
+  document.documentElement.lang = { en: "en", tw: "ak", ga: "gaa", ee: "ee", fr: "fr" }[lang];
+  $("draftNote").textContent = t("draftNote"); $("draftNote").hidden = !t("draftNote");
+  setQrNote();
   document.querySelectorAll("[data-t]").forEach(el => { el.textContent = t(el.dataset.t); });
   document.querySelectorAll("#langs button").forEach(b => b.setAttribute("aria-pressed", b.dataset.l === lang));
   shareBar($("wallShare"));
@@ -252,7 +308,7 @@ function renderWall() {
   $("grid").innerHTML = list.map(({ g, i }) => `
     <button class="tile" data-i="${i}">
       <div class="thumb">${g.url ? `<video src="${esc(g.url)}#t=0.5" muted playsinline preload="metadata"></video>` : `<span class="initials">${esc(initials(g.name))}</span>`}
-        ${g.sample ? '<span class="tag">Sample</span>' : g.local ? `<span class="tag">${esc(db ? t("waiting") : "On this phone")}</span>` : ''}
+        ${g.sample ? `<span class="tag">${esc(t("sampleTag"))}</span>` : g.local ? `<span class="tag">${esc(t(db ? "waiting" : "onPhone"))}</span>` : ''}
         <span class="play"></span></div>
       <div class="meta"><b>${esc(g.name.replace(/^Sample:\s*/, ""))}</b><span>${esc(g.caption || "")}</span></div>
     </button>`).join("");
@@ -266,7 +322,7 @@ $("grid").addEventListener("click", e => {
   const g = greetings[+t.dataset.i];
   $("pn").textContent = g.name.replace(/^Sample:\s*/, "");
   $("pc").textContent = g.caption ? " — " + g.caption : "";
-  if (g.url) { $("pv").hidden = false; $("pv").src = g.url; } else { $("pv").hidden = true; $("pc").textContent += " (sample tile, no video)"; }
+  if (g.url) { $("pv").hidden = false; $("pv").src = g.url; } else { $("pv").hidden = true; $("pc").textContent += t("noVideo"); }
   shareBar($("playerShare"), g);
   $("player").showModal();
   if (g.url) $("pv").play().catch(() => {});
@@ -279,7 +335,7 @@ const ICON = {
   file: '<svg viewBox="0 0 24 24"><path d="M12 3l5 5h-3v6h-4V8H7l5-5zM5 18h14v3H5z"/></svg>',
   copy: '<svg viewBox="0 0 24 24"><path d="M8 3h11v13h-3v5H5V8h3V3zm2 2v3h6v6h1V5h-7zM7 10v9h7v-9H7z"/></svg>'
 };
-const shareText = () => "Akwaaba! Video greetings from your brothers and sisters of the Evart Congregation, Michigan, USA: ";
+const shareText = () => t("shareText");
 function shareBar(el, g) {
   const url = wallUrl(), text = shareText() + url;
   el.innerHTML = `
@@ -383,10 +439,11 @@ function renderQR() {
   if (qrDone) return;
   const url = wallUrl();
   if (window.QRCode) { new QRCode($("qr"), { text: url, width: 180, height: 180, colorDark: "#111111", colorLight: "#ffffff" }); qrDone = true; }
-  else $("qr").textContent = "QR code could not load";
-  $("qrNote").textContent = CONFIG.siteUrl ? "QR points to: " + url : "Preview QR: it points to this page. Once the site is live, it will point to the real wall address.";
+  else $("qr").textContent = t("qrFail");
+  setQrNote();
 }
-$("print").addEventListener("click", () => { try { window.print(); } catch (_) {} $("qrNote").textContent = "If nothing opened, printing works once the site is live on its own address."; });
+function setQrNote() { $("qrNote").textContent = CONFIG.siteUrl ? t("qrPoints") + wallUrl() : t("qrPreview"); }
+$("print").addEventListener("click", () => { try { window.print(); } catch (_) {} $("qrNote").textContent = t("printHint"); });
 
 /* ----- Tabs ----- */
 function show() {
