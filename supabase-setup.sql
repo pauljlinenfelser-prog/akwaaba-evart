@@ -92,6 +92,19 @@ create policy "akwaaba: admins delete videos" on storage.objects
   for delete to authenticated
   using (bucket_id = 'videos' and public.is_admin());
 
+-- ---------- Space check (added v13) ----------
+-- Returns only totals (number of videos, bytes used). Used by the Approve page and the
+-- weekly GitHub check, which also keeps this free project from pausing.
+create or replace function public.video_space_used() returns json
+language sql stable security definer set search_path = public, storage as $$
+  select json_build_object(
+    'files', count(*),
+    'bytes', coalesce(sum((metadata ->> 'size')::bigint), 0))
+  from storage.objects where bucket_id = 'videos';
+$$;
+revoke all on function public.video_space_used() from public;
+grant execute on function public.video_space_used() to anon, authenticated;
+
 -- ---------- LAST STEP (run separately, with YOUR email) ----------
 -- After you create your login under Authentication -> Users -> Add user,
 -- run this one line in a new query, with the same email you used there:

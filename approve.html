@@ -44,6 +44,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--green);outline-
 .pill{display:inline-block;font-size:13px;padding:1px 8px;border-radius:6px;background:#000;color:var(--soft);margin-right:6px}
 .empty{padding:26px;text-align:center;border:1.5px dashed var(--line);border-radius:14px;color:var(--soft)}
 .msg{color:var(--gold);font-weight:700;min-height:1.5em}
+.space{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:14px 0 0}
+.meter{height:12px;border-radius:99px;background:#0f0e0d;border:1px solid var(--line);overflow:hidden;margin-top:6px}
+.meter i{display:block;height:100%;width:0;background:var(--green)}
+.meter i.warn{background:var(--gold)}.meter i.full{background:var(--red)}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -67,6 +71,11 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--green);outline-
       <p class="soft" id="who" style="margin:0"></p>
       <div style="display:flex;gap:8px"><button class="ghost" id="refresh" type="button">Refresh</button><button class="ghost" id="out" type="button">Sign out</button></div>
     </div>
+    <div class="space" id="space" hidden>
+      <div class="bar"><b>Video space</b><span class="soft" id="spaceTxt"></span></div>
+      <div class="meter"><i id="spaceFill"></i></div>
+      <p class="soft" id="spaceNote" style="margin:6px 0 0;font-size:14px"></p>
+    </div>
     <p class="msg" id="msg" role="status"></p>
     <h2>Waiting for approval <span class="soft" id="nPending"></span></h2>
     <div class="grid" id="pending"></div>
@@ -85,6 +94,19 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;"
 if (!window.supabase) { document.querySelector("main").insertAdjacentHTML("beforeend", '<p class="msg">Could not load Supabase. Check the internet connection and reload.</p>'); throw 0; }
 const db = window.supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseKey);
 const SIDE = { evart: "From Evart", ghana: "From Ghana (reply)" };
+/* Video space on your Supabase plan: Free = 1 GB (1024). If you upgrade to Pro, change to 102400 (100 GB). */
+const PLAN_MB = 1024;
+async function showSpace() {
+  const { data, error } = await db.rpc("video_space_used");
+  if (error || !data) return;
+  const mb = data.bytes / 1048576, pct = Math.min(100, mb / PLAN_MB * 100);
+  const nice = v => v >= 1024 ? (v / 1024).toFixed(1) + " GB" : Math.round(v) + " MB";
+  $("spaceTxt").textContent = `${nice(mb)} of ${nice(PLAN_MB)} used (${Math.round(pct)}%) · ${data.files} video${data.files === 1 ? "" : "s"}`;
+  const f = $("spaceFill"); f.style.width = Math.max(pct, 1) + "%"; f.className = pct >= 90 ? "full" : pct >= 75 ? "warn" : "";
+  $("spaceNote").textContent = pct >= 90 ? "Almost full: new videos will soon fail to upload. Delete old ones or upgrade the Supabase plan."
+    : pct >= 75 ? "Getting full. Consider deleting old videos or upgrading the Supabase plan." : "";
+  $("space").hidden = false;
+}
 let rows = [];
 
 async function start() {
@@ -136,6 +158,7 @@ async function load() {
   $("live").innerHTML = live.length ? live.map(card).join("") : '<div class="empty">Nothing on the wall yet.</div>';
   $("nPending").textContent = `(${pend.length})`; $("nLive").textContent = `(${live.length})`;
   $("msg").textContent = "";
+  showSpace();
 }
 
 document.addEventListener("click", async e => {
