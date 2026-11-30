@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Approve greetings · Akwaaba from Evart</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0a09;--panel:#171513;--line:#2a2622;--ink:#f6efe6;--soft:#b9ae9f;--red:#d8262c;--gold:#f2b705;--green:#1f9a42}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif}
+.kente{height:14px;background:repeating-linear-gradient(90deg,var(--red) 0 22px,var(--gold) 22px 30px,var(--green) 30px 52px,#111 52px 56px,var(--gold) 56px 78px,var(--red) 78px 82px,var(--green) 82px 100px)}
+main{max-width:1100px;margin:0 auto;padding:22px max(4vw,16px) 48px}
+h1{font:400 clamp(30px,6vw,44px)/1.1 "Archivo Black",sans-serif;color:var(--gold);margin:6px 0}
+h2{font:400 24px "Archivo Black",sans-serif;margin:28px 0 10px}
+.soft{color:var(--soft)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;max-width:420px}
+label{display:block;font-weight:700;margin:14px 0 6px}
+input{width:100%;font:16px Archivo,sans-serif;padding:12px;border-radius:10px;border:1.5px solid var(--line);background:#0f0e0d;color:var(--ink)}
+button{min-height:44px;padding:0 16px;border-radius:12px;border:0;font:700 15px Archivo,sans-serif;cursor:pointer;color:#fff}
+button:disabled{opacity:.5;cursor:wait}
+button:focus-visible,input:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.go{background:var(--red);width:100%;margin-top:18px;font:400 18px "Archivo Black",sans-serif;min-height:54px}
+.ok{background:var(--green)}.hide{background:#5b4a32}.del{background:transparent;border:1.5px solid var(--red);color:#ff8a8e}
+.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:14px}
+.item{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.item video{width:100%;aspect-ratio:3/4;object-fit:cover;background:#000;display:block}
+.item .meta{padding:10px 12px}
+.item .meta b{display:block}
+.item .acts{display:flex;gap:8px;padding:0 12px 12px;flex-wrap:wrap}.item .acts button{flex:1}
+.pill{display:inline-block;font-size:13px;padding:1px 8px;border-radius:6px;background:#000;color:var(--soft);margin-right:6px}
+.empty{padding:26px;text-align:center;border:1.5px dashed var(--line);border-radius:14px;color:var(--soft)}
+.msg{color:var(--gold);font-weight:700;min-height:1.5em}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="kente"></div>
+<main>
+  <h1>Approve greetings</h1>
+  <p class="soft">Nothing appears on the <a href="./#wall" style="color:var(--gold)">wall</a> until you approve it here.</p>
+
+  <form class="card" id="login" hidden>
+    <label for="email">Email</label>
+    <input type="email" id="email" autocomplete="username" required>
+    <label for="pw">Password</label>
+    <input type="password" id="pw" autocomplete="current-password" required>
+    <button class="go" type="submit">Sign in</button>
+    <p class="msg" id="loginMsg" role="status"></p>
+  </form>
+
+  <div id="panel" hidden>
+    <div class="bar">
+      <p class="soft" id="who" style="margin:0"></p>
+      <div style="display:flex;gap:8px"><button class="ghost" id="refresh" type="button">Refresh</button><button class="ghost" id="out" type="button">Sign out</button></div>
+    </div>
+    <p class="msg" id="msg" role="status"></p>
+    <h2>Waiting for approval <span class="soft" id="nPending"></span></h2>
+    <div class="grid" id="pending"></div>
+    <h2>On the wall now <span class="soft" id="nLive"></span></h2>
+    <div class="grid" id="live"></div>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+{
+/* Same publishable key as index.html. Never put the secret key here. */
+const CONFIG = { supabaseUrl: "https://clrmxwiipwcczmpnbrxj.supabase.co", supabaseKey: "sb_publishable_p7dRBXTAWq0HRuIA14JJOw_exFg20vM" };
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+if (!window.supabase) { document.querySelector("main").insertAdjacentHTML("beforeend", '<p class="msg">Could not load Supabase. Check the internet connection and reload.</p>'); throw 0; }
+const db = window.supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseKey);
+const SIDE = { evart: "From Evart", ghana: "From Ghana (reply)" };
+let rows = [];
+
+async function start() {
+  const { data } = await db.auth.getSession();
+  if (!data.session) { $("login").hidden = false; $("panel").hidden = true; return; }
+  $("login").hidden = true; $("panel").hidden = false;
+  $("who").textContent = "Signed in as " + data.session.user.email;
+  load();
+}
+
+$("login").addEventListener("submit", async e => {
+  e.preventDefault();
+  $("loginMsg").textContent = "Signing in…";
+  const { error } = await db.auth.signInWithPassword({ email: $("email").value.trim(), password: $("pw").value });
+  if (error) { $("loginMsg").textContent = "Sign-in failed: " + error.message; return; }
+  $("pw").value = ""; $("loginMsg").textContent = "";
+  start();
+});
+$("out").addEventListener("click", async () => { await db.auth.signOut(); start(); });
+$("refresh").addEventListener("click", () => load());
+
+async function load() {
+  $("msg").textContent = "Loading…";
+  const isAdmin = await db.rpc("is_admin");
+  if (isAdmin.error || !isAdmin.data) {
+    $("msg").textContent = "This login is not on the admin list yet. In Supabase, run the last line of supabase-setup.sql with this email.";
+    $("pending").innerHTML = $("live").innerHTML = ""; return;
+  }
+  const { data, error } = await db.from("greetings").select("*").order("created_at", { ascending: false });
+  if (error) { $("msg").textContent = "Could not load: " + error.message; return; }
+  rows = data;
+  const urls = {};
+  if (rows.length) {
+    const s = await db.storage.from("videos").createSignedUrls(rows.map(r => r.video_path), 60 * 60);
+    (s.data || []).forEach(x => { if (x.signedUrl) urls[x.path] = x.signedUrl; });
+  }
+  const card = r => `
+    <div class="item" data-id="${r.id}">
+      ${urls[r.video_path] ? `<video src="${esc(urls[r.video_path])}" controls playsinline preload="metadata"></video>` : '<div class="empty" style="border:0">Video missing</div>'}
+      <div class="meta"><span class="pill">${esc(SIDE[r.side] || r.side)}</span><span class="soft">${new Date(r.created_at).toLocaleString()}</span>
+        <b>${esc(r.name)}</b><span class="soft">${esc(r.caption || "")}</span></div>
+      <div class="acts">
+        ${r.approved ? '<button class="hide" data-a="hide">Take off wall</button>' : '<button class="ok" data-a="approve">Approve</button>'}
+        <button class="del" data-a="delete">Delete</button>
+      </div>
+    </div>`;
+  const pend = rows.filter(r => !r.approved), live = rows.filter(r => r.approved);
+  $("pending").innerHTML = pend.length ? pend.map(card).join("") : '<div class="empty">Nothing waiting. All caught up!</div>';
+  $("live").innerHTML = live.length ? live.map(card).join("") : '<div class="empty">Nothing on the wall yet.</div>';
+  $("nPending").textContent = `(${pend.length})`; $("nLive").textContent = `(${live.length})`;
+  $("msg").textContent = "";
+}
+
+document.addEventListener("click", async e => {
+  const b = e.target.closest("button[data-a]"); if (!b) return;
+  const r = rows.find(x => x.id === b.closest(".item").dataset.id); if (!r) return;
+  const a = b.dataset.a;
+  if (a === "delete" && !confirm(`Delete the greeting from "${r.name}" for good? This cannot be undone.`)) return;
+  b.closest(".acts").querySelectorAll("button").forEach(x => x.disabled = true);
+  let error;
+  if (a === "approve" || a === "hide") {
+    ({ error } = await db.from("greetings").update({ approved: a === "approve" }).eq("id", r.id));
+  } else {
+    ({ error } = await db.from("greetings").delete().eq("id", r.id));
+    if (!error) { const s = await db.storage.from("videos").remove([r.video_path]); error = s.error; }
+  }
+  $("msg").textContent = error ? "That did not work: " + error.message : ({ approve: "Approved. It is on the wall now.", hide: "Taken off the wall.", delete: "Deleted." })[a];
+  load();
+});
+
+start();
+}
+</script>
+</body>
+</html>

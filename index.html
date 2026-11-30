@@ -182,10 +182,14 @@ dialog .share{padding:0 12px 14px;margin:0}
 </dialog>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 {
-/* ===== Settings: fill these in when the site goes live (version 2 connects Supabase) ===== */
-const CONFIG = { siteUrl: "https://pauljlinenfelser-prog.github.io/akwaaba-evart/", supabaseUrl: "", supabaseKey: "" };
+/* ===== Settings. supabaseKey is the PUBLISHABLE key (safe in a web page). Never put the secret key here. ===== */
+const CONFIG = { siteUrl: "https://pauljlinenfelser-prog.github.io/akwaaba-evart/",
+  supabaseUrl: "https://clrmxwiipwcczmpnbrxj.supabase.co", supabaseKey: "sb_publishable_p7dRBXTAWq0HRuIA14JJOw_exFg20vM" };
+const db = (CONFIG.supabaseUrl && CONFIG.supabaseKey && window.supabase) ? window.supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseKey) : null;
+const MAX_MB = 50;
 
 const samples = [
   { name: "Sample: The Evart Congregation", caption: "Akwaaba from all of us!" },
@@ -193,27 +197,29 @@ const samples = [
   { name: "Sample: Grace", caption: "Medaase for your love!" },
   { name: "Sample: Kwame and Ama, Accra", caption: "Akwaaba! We love you, Evart!", from: "ghana" }
 ];
-const greetings = samples.map(s => ({ from: "evart", ...s, sample: true }));
-let side = "evart", mode = "evart";
+const greetings = db ? [] : samples.map(s => ({ from: "evart", ...s, sample: true }));
+let side = "evart", mode = "evart", loading = !!db;
 
 const $ = id => document.getElementById(id);
 
 /* ----- Translations. Verses: New World Translation, copied from wol.jw.org. Twi, Ga and Ewe show only verified text (verse + thank-you word); everything else falls back to English. ----- */
 const LANGS = {
   en: { pickXender: "Choose Xender in the list that opens.", pickShareit: "Choose SHAREit in the list that opens.", noShare: "Sharing opens your phone's share menu once the site is live. Both phones need the app installed from the app store.",
-    fromEvart: "From Evart", fromGhana: "From Ghana", replyBtn: "Send a greeting back to Evart", recH2: "Record your greeting", recH2Reply: "Send a greeting to Evart", recLead: "Keep it under a minute. Say who you are and where you're from.", recBtn: "● Record a video", nameL: "Your name(s)", capL: "Short caption (optional)", retake: "Retake", sendG: "Send greeting", thanks: "Medaase! Your greeting has been added to the wall.", tooLong: "Please keep it under a minute.", tip1: "Hold your phone upright, in good light.", tip2: "A quiet room helps them hear you.", tip3: "First names only, please.", cardReply: "You can send a greeting back to Evart too!", emptyG: "No greetings here yet. Be the first!",
+    fromEvart: "From Evart", fromGhana: "From Ghana", replyBtn: "Send a greeting back to Evart", recH2: "Record your greeting", recH2Reply: "Send a greeting to Evart", recLead: "Keep it under a minute. Say who you are and where you're from.", recBtn: "● Record a video", nameL: "Your name(s)", capL: "Short caption (optional)", retake: "Retake", sendG: "Send greeting", thanks: "Medaase! Your greeting has been added to the wall.", tooLong: "Please keep it under a minute.",
+    sending: "Sending… please keep this page open.", sent: "Medaase! Your greeting was sent. It will appear on the wall once it is approved.", tooBig: "This video is too large (over 50 MB). Please record a shorter one.", sendFail: "Sorry, it did not send. Check your internet connection and try again.", waiting: "Waiting for approval", loading: "Loading greetings…", tip1: "Hold your phone upright, in good light.", tip2: "A quiet room helps them hear you.", tip3: "First names only, please.", cardReply: "You can send a greeting back to Evart too!", emptyG: "No greetings here yet. Be the first!",
     verse: "“Look! How good and how pleasant it is for brothers to dwell together in unity!” —Psalm 133:1", label: "English", sub: "Greetings from the Evart Congregation", where: "Evart, Michigan, USA → International Convention, Accra, Ghana",
     nav1: "Watch greetings", nav2: "Record yours", nav3: "QR card", h2: "Greetings to our brothers and sisters in Ghana",
     lead: "Carried to Accra by Gracen and Lilly. Tap any greeting to play it.", close: "Close", copy: "Copy link", copied: "Link copied.",
     send: "Send video", more: "More apps", card: "Video greetings from your brothers and sisters in Evart, Michigan, USA", scan: "Scan to watch · Medaase!" },
   tw: { label: "Twi", verse: "“Hwɛ sɛnea eye na ɛyɛ fɛ sɛ anuanom bom de baakoyɛ tena!” —Dwom 133:1",
-    scan: "Scan to watch · Medaase!", thanks: "Medaase! Your greeting has been added to the wall." },
+    scan: "Scan to watch · Medaase!", thanks: "Medaase! Your greeting has been added to the wall.", sent: "Medaase! Your greeting was sent. It will appear on the wall once it is approved." },
   ga: { label: "Ga", verse: "“Kwɛ bɔ ni ehi, kwɛ bɔ ni eyɔɔ fɛo akɛ nyɛmimɛi baafee ekome kɛhi shi!” —Lala 133:1",
-    scan: "Scan to watch · Oyiwaladonn!", thanks: "Oyiwaladonn! Your greeting has been added to the wall." },
+    scan: "Scan to watch · Oyiwaladonn!", thanks: "Oyiwaladonn! Your greeting has been added to the wall.", sent: "Oyiwaladonn! Your greeting was sent. It will appear on the wall once it is approved." },
   ee: { label: "Eʋegbe", verse: "“Kpɔ ale si wònyo eye wòvivinae ɖa ne nɔviwo le afi ɖeka le ɖekawɔwɔ me!” —Psalmo 133:1",
-    scan: "Scan to watch · Akpe!", thanks: "Akpe! Your greeting has been added to the wall." },
+    scan: "Scan to watch · Akpe!", thanks: "Akpe! Your greeting has been added to the wall.", sent: "Akpe! Your greeting was sent. It will appear on the wall once it is approved." },
   fr: { pickXender: "Choisissez Xender dans la liste.", pickShareit: "Choisissez SHAREit dans la liste.", noShare: "Le partage ouvre le menu de votre téléphone une fois le site en ligne. L’application doit être installée sur les deux téléphones.",
-    fromEvart: "D’Evart", fromGhana: "Du Ghana", replyBtn: "Envoyer une salutation à Evart", recH2: "Enregistrez votre salutation", recH2Reply: "Envoyez une salutation à Evart", recLead: "Moins d’une minute. Dites qui vous êtes et d’où vous venez.", recBtn: "● Enregistrer une vidéo", nameL: "Votre prénom", capL: "Courte légende (facultatif)", retake: "Recommencer", sendG: "Envoyer", thanks: "Merci ! Votre salutation a été ajoutée.", tooLong: "Merci de rester sous une minute.", tip1: "Tenez votre téléphone droit, dans un endroit éclairé.", tip2: "Un endroit calme aide à bien vous entendre.", tip3: "Prénoms seulement, s’il vous plaît.", cardReply: "Vous pouvez aussi envoyer une salutation à Evart !", emptyG: "Pas encore de salutations ici. Soyez le premier !",
+    fromEvart: "D’Evart", fromGhana: "Du Ghana", replyBtn: "Envoyer une salutation à Evart", recH2: "Enregistrez votre salutation", recH2Reply: "Envoyez une salutation à Evart", recLead: "Moins d’une minute. Dites qui vous êtes et d’où vous venez.", recBtn: "● Enregistrer une vidéo", nameL: "Votre prénom", capL: "Courte légende (facultatif)", retake: "Recommencer", sendG: "Envoyer", thanks: "Merci ! Votre salutation a été ajoutée.", tooLong: "Merci de rester sous une minute.",
+    sending: "Envoi en cours… gardez cette page ouverte.", sent: "Merci ! Votre salutation a été envoyée. Elle apparaîtra après validation.", tooBig: "Cette vidéo est trop lourde (plus de 50 Mo). Enregistrez-en une plus courte.", sendFail: "Désolé, l’envoi a échoué. Vérifiez votre connexion et réessayez.", waiting: "En attente de validation", loading: "Chargement des salutations…", tip1: "Tenez votre téléphone droit, dans un endroit éclairé.", tip2: "Un endroit calme aide à bien vous entendre.", tip3: "Prénoms seulement, s’il vous plaît.", cardReply: "Vous pouvez aussi envoyer une salutation à Evart !", emptyG: "Pas encore de salutations ici. Soyez le premier !",
     verse: "« Oh ! qu’il est bon et qu’il est agréable pour des frères d’habiter unis ensemble ! » —Psaume 133:1", label: "Français", sub: "Salutations de la congrégation d'Evart", where: "Evart, Michigan, États-Unis → Assemblée internationale, Accra, Ghana",
     nav1: "Voir les salutations", nav2: "Enregistrer la vôtre", nav3: "Carte QR", h2: "Salutations à nos frères et sœurs du Ghana",
     lead: "Apportées à Accra par Gracen et Lilly. Touchez une salutation pour la regarder.", close: "Fermer", copy: "Copier le lien", copied: "Lien copié.",
@@ -242,11 +248,11 @@ const initials = n => n.replace(/^Sample:\s*/, "").split(/\s+/).filter(w => /^[A
 function renderWall() {
   document.querySelectorAll("#sides button").forEach(b => b.setAttribute("aria-pressed", b.dataset.s === side));
   const list = greetings.map((g, i) => ({ g, i })).filter(x => x.g.from === side);
-  if (!list.length) { $("grid").innerHTML = `<div class="empty">${esc(t("emptyG"))}</div>`; return; }
+  if (!list.length) { $("grid").innerHTML = `<div class="empty">${esc(t(loading ? "loading" : "emptyG"))}</div>`; return; }
   $("grid").innerHTML = list.map(({ g, i }) => `
     <button class="tile" data-i="${i}">
-      <div class="thumb">${g.url ? `<video src="${g.url}#t=0.5" muted playsinline preload="metadata"></video>` : `<span class="initials">${esc(initials(g.name))}</span>`}
-        ${g.sample ? '<span class="tag">Sample</span>' : g.local ? '<span class="tag">On this phone</span>' : ''}
+      <div class="thumb">${g.url ? `<video src="${esc(g.url)}#t=0.5" muted playsinline preload="metadata"></video>` : `<span class="initials">${esc(initials(g.name))}</span>`}
+        ${g.sample ? '<span class="tag">Sample</span>' : g.local ? `<span class="tag">${esc(db ? t("waiting") : "On this phone")}</span>` : ''}
         <span class="play"></span></div>
       <div class="meta"><b>${esc(g.name.replace(/^Sample:\s*/, ""))}</b><span>${esc(g.caption || "")}</span></div>
     </button>`).join("");
@@ -322,15 +328,53 @@ $("file").addEventListener("change", () => {
     $("msg").textContent = v.duration > 75 ? t("tooLong") : "";
   };
 });
-$("form").addEventListener("submit", e => {
+let sending = false;
+$("form").addEventListener("submit", async e => {
   e.preventDefault();
-  greetings.push({ name: $("name").value.trim(), caption: $("caption").value.trim(), url: current, local: true, from: mode });
+  if (sending) return;
+  const f = $("file").files[0], name = $("name").value.trim(), caption = $("caption").value.trim();
+  if (db) {
+    if (!f) return;
+    if (f.size > MAX_MB * 1024 * 1024) { $("msg").textContent = t("tooBig"); return; }
+    const btns = $("form").querySelectorAll("button");
+    sending = true; btns.forEach(b => b.disabled = true); $("msg").textContent = t("sending");
+    try {
+      const ext = (f.name.match(/\.(\w{2,5})$/) || [, (f.type.split("/")[1] || "mp4")])[1].toLowerCase();
+      const path = `${mode}/${crypto.randomUUID()}.${ext}`;
+      const up = await db.storage.from("videos").upload(path, f, { contentType: f.type || "video/mp4", upsert: false });
+      if (up.error) throw up.error;
+      const ins = await db.from("greetings").insert({ side: mode, name, caption, video_path: path });
+      if (ins.error) throw ins.error;
+    } catch (err) {
+      console.error(err); $("msg").textContent = t("sendFail");
+      sending = false; btns.forEach(b => b.disabled = false); return;
+    }
+    sending = false; btns.forEach(b => b.disabled = false);
+  }
+  greetings.push({ name, caption, url: current, local: true, from: mode });
   side = mode;
   current = null;
   $("form").reset(); $("form").hidden = true; $("preview").hidden = true; $("pick").hidden = false; $("file").value = "";
-  $("msg").textContent = t("thanks");
+  $("msg").textContent = t(db ? "sent" : "thanks");
   renderWall();
 });
+
+/* ----- Load approved greetings from Supabase ----- */
+async function loadWall() {
+  try {
+    const { data, error } = await db.from("greetings").select("side, name, caption, video_path, created_at")
+      .eq("approved", true).order("created_at", { ascending: true });
+    if (error) throw error;
+    let urls = {};
+    if (data.length) {
+      const s = await db.storage.from("videos").createSignedUrls(data.map(r => r.video_path), 60 * 60 * 24 * 7);
+      if (s.error) throw s.error;
+      s.data.forEach(x => { if (x.signedUrl) urls[x.path] = x.signedUrl; });
+    }
+    greetings.unshift(...data.map(r => ({ name: r.name, caption: r.caption, from: r.side, url: urls[r.video_path] })));
+  } catch (err) { console.error("Could not load greetings", err); }
+  loading = false; renderWall();
+}
 
 /* ----- QR card ----- */
 function wallUrl() { return (CONFIG.siteUrl || location.href.split("#")[0]) + "#wall"; }
@@ -357,6 +401,7 @@ function show() {
 }
 addEventListener("hashchange", show);
 applyLang(); show();
+if (db) { $("demoNote").hidden = true; loadWall(); }
 }
 </script>
 </body>
