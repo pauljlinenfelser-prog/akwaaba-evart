@@ -1,1 +1,3 @@
 akwaaba-evart/
+# Rollback copies stay on this PC only (ROLLBACK.bat uses them)
+versions/
