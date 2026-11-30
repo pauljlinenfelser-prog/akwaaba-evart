@@ -7,7 +7,7 @@ ROLLBACK.bat    double-click, type a version (e.g. v1) to restore it
 
 Live site: https://pauljlinenfelser-prog.github.io/akwaaba-evart/
 
-manifest.webmanifest, approve.webmanifest, sw.js, assetsicon-*.png   let phones install the wall and the approval page as apps
+manifest.webmanifest, approve.webmanifest, sw.js, assets\icon-*.png   let phones install the wall and the approval page as apps
 approve.html     your approval page: sign in, then Approve / Take off wall / Delete
                  live: https://pauljlinenfelser-prog.github.io/akwaaba-evart/approve.html
 supabase-setup.sql  run once in Supabase SQL Editor (tables, video storage, security rules)
