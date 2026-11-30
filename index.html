@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Akwaaba from Evart</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, joyful, simple — a gift from one congregation to another
+   IDEA: a kente-trimmed greeting card handed across the ocean
+   PICTURE: the Ghana 2027 artwork, then the wall of greeting tiles
+   COLOUR and TYPE: black ground from the artwork; kente red, gold, green; Archivo Black headings
+   LAYOUT: one centred column, tabs for Watch / Record / Card, stacks cleanly on phones */
+:root{color-scheme:dark;--bg:#0b0a09;--panel:#171513;--line:#2a2622;--ink:#f6efe6;--soft:#b9ae9f;
+--red:#d8262c;--gold:#f2b705;--green:#1f9a42;--brown:#b4895f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.kente{height:14px;background:
+ repeating-linear-gradient(90deg,var(--red) 0 22px,var(--gold) 22px 30px,var(--green) 30px 52px,#111 52px 56px,var(--gold) 56px 78px,var(--red) 78px 82px,var(--green) 82px 100px)}
+header{text-align:center;padding:22px 16px 8px}
+header img{width:min(320px,80vw);height:auto;display:block;margin:0 auto}
+h1{font:400 clamp(44px,11vw,72px)/1.05 "Archivo Black",sans-serif;margin:10px 0 4px;color:var(--gold)}
+.sub{font-weight:700;font-size:19px;margin:0}
+.where{color:var(--soft);margin:4px 0 0;font-size:15px}
+.verse{max-width:560px;margin:14px auto 0;color:var(--brown);font-style:italic}
+nav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:18px 12px;position:sticky;top:0;background:var(--bg);z-index:5;border-bottom:1px solid var(--line)}
+nav a{min-height:44px;display:inline-flex;align-items:center;padding:0 18px;border-radius:999px;border:1.5px solid var(--line);color:var(--ink);text-decoration:none;font-weight:700}
+nav a[aria-current=page]{background:var(--red);color:#fff;border-color:var(--red)}
+nav a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+main{max-width:1100px;margin:0 auto;padding:22px max(4vw,16px) 48px}
+section[hidden]{display:none}
+h2{font:400 clamp(26px,5vw,36px)/1.1 "Archivo Black",sans-serif;margin:0 0 6px}
+.lead{color:var(--soft);margin:0 0 20px;max-width:640px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:14px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;text-align:left;color:inherit;font:inherit;padding:0}
+.thumb{aspect-ratio:3/4;position:relative;display:grid;place-items:center;background:linear-gradient(160deg,#3a1d10,#120d0a)}
+.thumb video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.initials{font:400 46px "Archivo Black",sans-serif;color:var(--gold)}
+.play{position:absolute;right:10px;bottom:10px;width:44px;height:44px;border-radius:50%;background:var(--red);display:grid;place-items:center}
+.play::before{content:"";border-left:14px solid #fff;border-top:9px solid transparent;border-bottom:9px solid transparent;margin-left:4px}
+.meta{padding:10px 12px 12px}.meta b{display:block}.meta span{color:var(--soft);font-size:14px}
+.tag{position:absolute;left:10px;top:10px;background:#000a;color:var(--soft);font-size:13px;padding:2px 8px;border-radius:6px}
+.note{color:var(--soft);font-size:14px;margin-top:18px}
+.empty{padding:40px 16px;text-align:center;border:1.5px dashed var(--line);border-radius:14px;color:var(--soft)}
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:22px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}
+.big{width:100%;min-height:64px;border:0;border-radius:14px;background:var(--red);color:#fff;font:400 20px "Archivo Black",sans-serif;cursor:pointer}
+.big.alt{background:var(--green)}
+button{min-height:44px}
+label{display:block;font-weight:700;margin:16px 0 6px}
+input[type=text]{width:100%;font:16px Archivo,sans-serif;padding:12px;border-radius:10px;border:1.5px solid var(--line);background:#0f0e0d;color:var(--ink)}
+#preview{width:100%;border-radius:12px;margin-top:14px;background:#000;max-height:60vh}
+.row{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}.row button{flex:1}
+.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink);border-radius:12px;font:700 16px Archivo,sans-serif;cursor:pointer}
+.words{display:grid;gap:12px}
+.word{border-left:6px solid var(--gold);padding:8px 14px;background:#0f0e0d;border-radius:0 10px 10px 0}
+.word:nth-child(2){border-color:var(--green)}
+.word b{font:400 24px "Archivo Black",sans-serif;display:block}
+.word i{color:var(--soft)}
+.tips{color:var(--soft);padding-left:18px;margin:12px 0 0}
+.msg{margin-top:12px;font-weight:700;color:var(--gold)}
+.qrcard{max-width:420px;margin:0 auto;background:#fff;color:#111;border-radius:16px;overflow:hidden;text-align:center}
+.qrcard .art{background:#000;padding:14px}.qrcard .art img{width:70%;height:auto}
+.qrcard .body{padding:16px 20px 20px}
+.qrcard h3{font:400 34px "Archivo Black",sans-serif;margin:0;color:var(--red)}
+.qrcard p{margin:6px 0}
+#qr{display:inline-block;padding:10px;background:#fff;margin:8px 0}
+#qr img,#qr canvas{display:block}
+dialog{border:0;border-radius:16px;padding:0;background:var(--panel);color:var(--ink);width:min(560px,94vw)}
+dialog::backdrop{background:#000c}
+dialog video{width:100%;display:block;background:#000;max-height:70vh}
+dialog video[hidden]{display:none}
+dialog .meta{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.share{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+.share a,.share button{min-height:44px;display:inline-flex;align-items:center;gap:8px;padding:0 16px;border-radius:999px;font:700 15px Archivo,sans-serif;text-decoration:none;border:0;cursor:pointer;color:#fff}
+.share .wa{background:#1f9e55}.share .xe{background:#f26b1d}.share .si{background:#2b6fd6}.share .fb{background:#1877f2}.share .file{background:var(--red)}.share .copy{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.share svg{width:18px;height:18px;fill:currentColor}
+dialog .share{padding:0 12px 14px;margin:0}
+.sides{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.sides button{min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:700 16px Archivo,sans-serif;cursor:pointer}
+.sides button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+.reply{display:flex;align-items:center;justify-content:center;min-height:56px;margin:0 0 18px;border-radius:14px;background:var(--gold);color:#111;font:400 18px "Archivo Black",sans-serif;text-decoration:none;padding:0 16px;text-align:center}
+.langs{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:6px 12px 2px}
+.langs button{min-height:48px;min-width:96px;padding:0 18px;border-radius:12px;border:2px solid var(--gold);background:transparent;color:var(--ink);font:700 17px Archivo,sans-serif;cursor:pointer}
+.langs button[aria-pressed=true]{background:var(--gold);color:#111}
+.shareMsg{color:var(--gold);font-size:14px;width:100%;margin:2px 0 0}
+@media(max-width:700px){.two{grid-template-columns:1fr}}
+@media print{nav,header,.kente,.no-print,#wall,#record{display:none!important}body{background:#fff}main{padding:0}}
+</style>
+</head>
+<body>
+<div class="kente"></div>
+<header>
+  <img src="assets/ghana2027.jpg" alt="Ghana 2027 artwork: a woman in a kente head wrap">
+  <h1>Akwaaba!</h1>
+  <p class="sub" data-t="sub">Greetings from the Evart Congregation</p>
+  <p class="where" data-t="where">Evart, Michigan, USA → International Convention, Accra, Ghana</p>
+  <p class="verse" data-t="verse">“Look! How good and how pleasant it is for brothers to dwell together in unity!” —Psalm 133:1</p>
+</header>
+<div class="langs" id="langs" role="group" aria-label="Language"></div>
+<nav aria-label="Sections">
+  <a href="#wall" data-v="wall" data-t="nav1">Watch greetings</a>
+  <a href="#record" data-v="record" data-t="nav2">Record yours</a>
+  <a href="#card" data-v="card" data-t="nav3">QR card</a>
+</nav>
+<main>
+  <section id="wall">
+    <h2 data-t="h2">Greetings to our brothers and sisters in Ghana</h2>
+    <p class="lead" data-t="lead">Carried to Accra by Gracen and Lilly. Tap any greeting to play it.</p>
+    <a class="reply" href="#reply" data-t="replyBtn">Send a greeting back to Evart</a>
+    <div class="share" id="wallShare"></div>
+    <div class="sides" id="sides" role="group" aria-label="Whose greetings">
+      <button type="button" data-s="evart" aria-pressed="true" data-t="fromEvart">From Evart</button>
+      <button type="button" data-s="ghana" aria-pressed="false" data-t="fromGhana">From Ghana</button>
+    </div>
+    <div class="grid" id="grid"></div>
+    <p class="note" id="demoNote">Demo mode: the first tiles are samples, and greetings you record here stay on this phone only until the online storage is connected.</p>
+  </section>
+
+  <section id="record" hidden>
+    <h2 id="recH2">Record your greeting</h2>
+    <p class="lead" data-t="recLead">Keep it under a minute. Say who you are and where you're from.</p>
+    <div class="two">
+      <div class="card">
+        <input type="file" id="file" accept="video/*" capture="user" hidden>
+        <button class="big" id="pick" data-t="recBtn">● Record a video</button>
+        <video id="preview" controls playsinline hidden></video>
+        <form id="form" hidden>
+          <label for="name" data-t="nameL">Your name(s)</label>
+          <input type="text" id="name" maxlength="40" placeholder="" required>
+          <label for="caption" data-t="capL">Short caption (optional)</label>
+          <input type="text" id="caption" maxlength="80" placeholder="">
+          <div class="row">
+            <button type="button" class="ghost" id="retake" data-t="retake">Retake</button>
+            <button type="submit" class="big alt" data-t="sendG">Send greeting</button>
+          </div>
+        </form>
+        <p class="msg" id="msg" role="status"></p>
+      </div>
+      <div class="card">
+        <div id="learn">
+        <h3 style="margin:0 0 10px">Learn a word</h3>
+        <div class="words">
+          <div class="word"><b>Akwaaba</b><i>ah-KWAH-bah</i> — Welcome</div>
+          <div class="word"><b>Medaase</b><i>meh-DAH-see</i> — Thank you</div>
+        </div>
+        </div>
+        <ul class="tips">
+          <li data-t="tip1">Hold your phone upright, in good light.</li>
+          <li data-t="tip2">A quiet room helps them hear you.</li>
+          <li data-t="tip3">First names only, please.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="card" hidden>
+    <h2>QR card for Gracen and Lilly</h2>
+    <p class="lead no-print">Print these and hand one to each new friend. Scanning it opens this greetings wall.</p>
+    <div class="qrcard">
+      <div class="art"><img src="assets/ghana2027.jpg" alt=""></div>
+      <div class="body">
+        <h3>Akwaaba!</h3>
+        <p><b data-t="card">Video greetings from your brothers and sisters in Evart, Michigan, USA</b></p>
+        <div id="qr"></div>
+        <p data-t="scan">Scan to watch · Medaase!</p>
+        <p style="font-size:14px;color:#555" data-t="cardReply">You can send a greeting back to Evart too!</p>
+      </div>
+    </div>
+    <div class="row no-print" style="max-width:420px;margin:16px auto 0">
+      <button class="ghost" id="print">Print cards</button>
+    </div>
+    <p class="note no-print" id="qrNote"></p>
+  </section>
+</main>
+
+<dialog id="player">
+  <video id="pv" controls playsinline></video>
+  <div class="meta"><div><b id="pn"></b><span id="pc"></span></div><button class="ghost" id="close" style="padding:0 16px" data-t="close">Close</button></div>
+  <div class="share" id="playerShare"></div>
+</dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+/* ===== Settings: fill these in when the site goes live (version 2 connects Supabase) ===== */
+const CONFIG = { siteUrl: "", supabaseUrl: "", supabaseKey: "" };
+
+const samples = [
+  { name: "Sample: The Evart Congregation", caption: "Akwaaba from all of us!" },
+  { name: "Sample: Brother and Sister Miller", caption: "We look forward to meeting you" },
+  { name: "Sample: Grace", caption: "Medaase for your love!" },
+  { name: "Sample: Kwame and Ama, Accra", caption: "Akwaaba! We love you, Evart!", from: "ghana" }
+];
+const greetings = samples.map(s => ({ from: "evart", ...s, sample: true }));
+let side = "evart", mode = "evart";
+
+const $ = id => document.getElementById(id);
+
+/* ----- Translations. Verses: New World Translation, copied from wol.jw.org. Twi, Ga and Ewe show only verified text (verse + thank-you word); everything else falls back to English. ----- */
+const LANGS = {
+  en: { pickXender: "Choose Xender in the list that opens.", pickShareit: "Choose SHAREit in the list that opens.", noShare: "Sharing opens your phone's share menu once the site is live. Both phones need the app installed from the app store.",
+    fromEvart: "From Evart", fromGhana: "From Ghana", replyBtn: "Send a greeting back to Evart", recH2: "Record your greeting", recH2Reply: "Send a greeting to Evart", recLead: "Keep it under a minute. Say who you are and where you're from.", recBtn: "● Record a video", nameL: "Your name(s)", capL: "Short caption (optional)", retake: "Retake", sendG: "Send greeting", thanks: "Medaase! Your greeting has been added to the wall.", tooLong: "Please keep it under a minute.", tip1: "Hold your phone upright, in good light.", tip2: "A quiet room helps them hear you.", tip3: "First names only, please.", cardReply: "You can send a greeting back to Evart too!", emptyG: "No greetings here yet. Be the first!",
+    verse: "“Look! How good and how pleasant it is for brothers to dwell together in unity!” —Psalm 133:1", label: "English", sub: "Greetings from the Evart Congregation", where: "Evart, Michigan, USA → International Convention, Accra, Ghana",
+    nav1: "Watch greetings", nav2: "Record yours", nav3: "QR card", h2: "Greetings to our brothers and sisters in Ghana",
+    lead: "Carried to Accra by Gracen and Lilly. Tap any greeting to play it.", close: "Close", copy: "Copy link", copied: "Link copied.",
+    send: "Send video", more: "More apps", card: "Video greetings from your brothers and sisters in Evart, Michigan, USA", scan: "Scan to watch · Medaase!" },
+  tw: { label: "Twi", verse: "“Hwɛ sɛnea eye na ɛyɛ fɛ sɛ anuanom bom de baakoyɛ tena!” —Dwom 133:1",
+    scan: "Scan to watch · Medaase!", thanks: "Medaase! Your greeting has been added to the wall." },
+  ga: { label: "Ga", verse: "“Kwɛ bɔ ni ehi, kwɛ bɔ ni eyɔɔ fɛo akɛ nyɛmimɛi baafee ekome kɛhi shi!” —Lala 133:1",
+    scan: "Scan to watch · Oyiwaladonn!", thanks: "Oyiwaladonn! Your greeting has been added to the wall." },
+  ee: { label: "Eʋegbe", verse: "“Kpɔ ale si wònyo eye wòvivinae ɖa ne nɔviwo le afi ɖeka le ɖekawɔwɔ me!” —Psalmo 133:1",
+    scan: "Scan to watch · Akpe!", thanks: "Akpe! Your greeting has been added to the wall." },
+  fr: { pickXender: "Choisissez Xender dans la liste.", pickShareit: "Choisissez SHAREit dans la liste.", noShare: "Le partage ouvre le menu de votre téléphone une fois le site en ligne. L’application doit être installée sur les deux téléphones.",
+    fromEvart: "D’Evart", fromGhana: "Du Ghana", replyBtn: "Envoyer une salutation à Evart", recH2: "Enregistrez votre salutation", recH2Reply: "Envoyez une salutation à Evart", recLead: "Moins d’une minute. Dites qui vous êtes et d’où vous venez.", recBtn: "● Enregistrer une vidéo", nameL: "Votre prénom", capL: "Courte légende (facultatif)", retake: "Recommencer", sendG: "Envoyer", thanks: "Merci ! Votre salutation a été ajoutée.", tooLong: "Merci de rester sous une minute.", tip1: "Tenez votre téléphone droit, dans un endroit éclairé.", tip2: "Un endroit calme aide à bien vous entendre.", tip3: "Prénoms seulement, s’il vous plaît.", cardReply: "Vous pouvez aussi envoyer une salutation à Evart !", emptyG: "Pas encore de salutations ici. Soyez le premier !",
+    verse: "« Oh ! qu’il est bon et qu’il est agréable pour des frères d’habiter unis ensemble ! » —Psaume 133:1", label: "Français", sub: "Salutations de la congrégation d'Evart", where: "Evart, Michigan, États-Unis → Assemblée internationale, Accra, Ghana",
+    nav1: "Voir les salutations", nav2: "Enregistrer la vôtre", nav3: "Carte QR", h2: "Salutations à nos frères et sœurs du Ghana",
+    lead: "Apportées à Accra par Gracen et Lilly. Touchez une salutation pour la regarder.", close: "Fermer", copy: "Copier le lien", copied: "Lien copié.",
+    send: "Envoyer la vidéo", more: "Autres applis", card: "Salutations vidéo de vos frères et sœurs d'Evart, Michigan, États-Unis", scan: "Scannez pour regarder · Merci !" }
+};
+let lang = "en";
+try { const s = localStorage.getItem("akwaabaLang"); if (LANGS[s]) lang = s; } catch (_) {}
+const t = k => (LANGS[lang] && LANGS[lang][k]) || LANGS.en[k];
+function applyLang() {
+  document.documentElement.lang = { en: "en", tw: "en", ga: "en", ee: "en", fr: "fr" }[lang];
+  document.querySelectorAll("[data-t]").forEach(el => { el.textContent = t(el.dataset.t); });
+  document.querySelectorAll("#langs button").forEach(b => b.setAttribute("aria-pressed", b.dataset.l === lang));
+  shareBar($("wallShare"));
+  $("recH2").textContent = t(mode === "ghana" ? "recH2Reply" : "recH2");
+  renderWall();
+}
+$("langs").innerHTML = Object.entries(LANGS).map(([k, v]) => `<button type="button" data-l="${k}" aria-pressed="false">${v.label}</button>`).join("");
+$("langs").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  lang = b.dataset.l; try { localStorage.setItem("akwaabaLang", lang); } catch (_) {}
+  applyLang();
+});
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const initials = n => n.replace(/^Sample:\s*/, "").split(/\s+/).filter(w => /^[A-Z]/.test(w)).slice(0, 2).map(w => w[0]).join("") || "♥";
+
+function renderWall() {
+  document.querySelectorAll("#sides button").forEach(b => b.setAttribute("aria-pressed", b.dataset.s === side));
+  const list = greetings.map((g, i) => ({ g, i })).filter(x => x.g.from === side);
+  if (!list.length) { $("grid").innerHTML = `<div class="empty">${esc(t("emptyG"))}</div>`; return; }
+  $("grid").innerHTML = list.map(({ g, i }) => `
+    <button class="tile" data-i="${i}">
+      <div class="thumb">${g.url ? `<video src="${g.url}#t=0.5" muted playsinline preload="metadata"></video>` : `<span class="initials">${esc(initials(g.name))}</span>`}
+        ${g.sample ? '<span class="tag">Sample</span>' : g.local ? '<span class="tag">On this phone</span>' : ''}
+        <span class="play"></span></div>
+      <div class="meta"><b>${esc(g.name.replace(/^Sample:\s*/, ""))}</b><span>${esc(g.caption || "")}</span></div>
+    </button>`).join("");
+}
+$("sides").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  side = b.dataset.s; renderWall();
+});
+$("grid").addEventListener("click", e => {
+  const t = e.target.closest(".tile"); if (!t) return;
+  const g = greetings[+t.dataset.i];
+  $("pn").textContent = g.name.replace(/^Sample:\s*/, "");
+  $("pc").textContent = g.caption ? " — " + g.caption : "";
+  if (g.url) { $("pv").hidden = false; $("pv").src = g.url; } else { $("pv").hidden = true; $("pc").textContent += " (sample tile, no video)"; }
+  shareBar($("playerShare"), g);
+  $("player").showModal();
+  if (g.url) $("pv").play().catch(() => {});
+});
+
+/* ----- Share buttons: WhatsApp, Facebook, phone-to-phone (AirDrop / Quick Share / Xender), copy link ----- */
+const ICON = {
+  wa: '<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l2 .9c.3.2.5.2.5.4.1.1.1.7-.1 1.3z"/></svg>',
+  fb: '<svg viewBox="0 0 24 24"><path d="M14 8V6c0-.9.6-1 1-1h2V2h-3c-3 0-4 2-4 4v2H8v3h2v11h4V11h3l.5-3H14z"/></svg>',
+  file: '<svg viewBox="0 0 24 24"><path d="M12 3l5 5h-3v6h-4V8H7l5-5zM5 18h14v3H5z"/></svg>',
+  copy: '<svg viewBox="0 0 24 24"><path d="M8 3h11v13h-3v5H5V8h3V3zm2 2v3h6v6h1V5h-7zM7 10v9h7v-9H7z"/></svg>'
+};
+const shareText = () => "Akwaaba! Video greetings from your brothers and sisters of the Evart Congregation, Michigan, USA: ";
+function shareBar(el, g) {
+  const url = wallUrl(), text = shareText() + url;
+  el.innerHTML = `
+    <a class="wa" href="https://wa.me/?text=${encodeURIComponent(text)}" target="_blank" rel="noopener">${ICON.wa}WhatsApp</a>
+    <a class="fb" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}" target="_blank" rel="noopener">${ICON.fb}Facebook</a>
+    <button class="xe" type="button" data-hint="pickXender">${ICON.file}Xender</button>
+    <button class="si" type="button" data-hint="pickShareit">${ICON.file}SHAREit</button>
+    <button class="file" type="button">${ICON.file}${g && g.url ? t("send") : t("more")}</button>
+    <button class="copy" type="button">${ICON.copy}${t("copy")}</button>
+    <p class="shareMsg" role="status"></p>`;
+  const msg = el.querySelector(".shareMsg");
+  const sendIt = async hint => {
+    if (hint) msg.textContent = t(hint);
+    try {
+      if (g && g.url) {
+        const blob = await (await fetch(g.url)).blob();
+        const ext = (blob.type.split("/")[1] || "mp4").split(";")[0];
+        const file = new File([blob], `Akwaaba-${g.name.replace(/[^\w]+/g, "-")}.${ext}`, { type: blob.type || "video/mp4" });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: "Akwaaba from Evart", text: shareText() }); return; }
+      }
+      if (navigator.share) { await navigator.share({ title: "Akwaaba from Evart", text: shareText(), url }); return; }
+      msg.textContent = t("noShare");
+    } catch (err) { if (err.name !== "AbortError") msg.textContent = t("noShare"); }
+  };
+  el.querySelector(".file").onclick = () => sendIt("");
+  el.querySelectorAll("[data-hint]").forEach(b => { b.onclick = () => sendIt(b.dataset.hint); });
+  el.querySelector(".copy").onclick = async () => {
+    try { await navigator.clipboard.writeText(url); msg.textContent = t("copied"); }
+    catch (_) { msg.textContent = url; }
+  };
+}
+$("close").addEventListener("click", () => { $("pv").pause(); $("player").close(); });
+$("player").addEventListener("close", () => $("pv").pause());
+
+/* ----- Record ----- */
+let current = null;
+$("pick").addEventListener("click", () => $("file").click());
+$("retake").addEventListener("click", () => $("file").click());
+$("file").addEventListener("change", () => {
+  const f = $("file").files[0]; if (!f) return;
+  if (current) URL.revokeObjectURL(current);
+  current = URL.createObjectURL(f);
+  const v = $("preview"); v.src = current; v.hidden = false;
+  $("form").hidden = false; $("pick").hidden = true; $("msg").textContent = "";
+  v.onloadedmetadata = () => {
+    $("msg").textContent = v.duration > 75 ? t("tooLong") : "";
+  };
+});
+$("form").addEventListener("submit", e => {
+  e.preventDefault();
+  greetings.push({ name: $("name").value.trim(), caption: $("caption").value.trim(), url: current, local: true, from: mode });
+  side = mode;
+  current = null;
+  $("form").reset(); $("form").hidden = true; $("preview").hidden = true; $("pick").hidden = false; $("file").value = "";
+  $("msg").textContent = t("thanks");
+  renderWall();
+});
+
+/* ----- QR card ----- */
+function wallUrl() { return (CONFIG.siteUrl || location.href.split("#")[0]) + "#wall"; }
+let qrDone = false;
+function renderQR() {
+  if (qrDone) return;
+  const url = wallUrl();
+  if (window.QRCode) { new QRCode($("qr"), { text: url, width: 180, height: 180, colorDark: "#111111", colorLight: "#ffffff" }); qrDone = true; }
+  else $("qr").textContent = "QR code could not load";
+  $("qrNote").textContent = CONFIG.siteUrl ? "QR points to: " + url : "Preview QR: it points to this page. Once the site is live, it will point to the real wall address.";
+}
+$("print").addEventListener("click", () => { try { window.print(); } catch (_) {} $("qrNote").textContent = "If nothing opened, printing works once the site is live on its own address."; });
+
+/* ----- Tabs ----- */
+function show() {
+  const h = location.hash.slice(1);
+  mode = h === "reply" ? "ghana" : "evart";
+  const v = h === "reply" ? "record" : (["wall", "record", "card"].includes(h) ? h : "wall");
+  for (const s of ["wall", "record", "card"]) $(s).hidden = s !== v;
+  document.querySelectorAll("nav a").forEach(a => a.dataset.v === v ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  $("learn").hidden = mode === "ghana";
+  $("recH2").textContent = t(mode === "ghana" ? "recH2Reply" : "recH2");
+  if (v === "card") renderQR();
+}
+addEventListener("hashchange", show);
+applyLang(); show();
+}
+</script>
+</body>
+</html>
