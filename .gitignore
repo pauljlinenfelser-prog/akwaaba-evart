@@ -3,3 +3,5 @@ akwaaba-evart/
 versions/
 # Previews for review, not part of the live site
 preview/
+# Local settings for previewing
+.claude/

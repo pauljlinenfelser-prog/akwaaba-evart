@@ -95,6 +95,31 @@ dialog .share{padding:0 12px 14px;margin:0}
 .langs button[aria-pressed=true]{background:var(--gold);color:#111}
 .draft{text-align:center;color:var(--gold);font-size:14px;margin:6px 12px 0}
 .shareMsg{color:var(--gold);font-size:14px;width:100%;margin:2px 0 0}
+.welcome{margin:0 0 40px}
+.welcome h2{color:var(--gold)}
+.flight,#welcomeVid{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#0f1d2b;margin:0 0 14px}
+#welcomeVid{display:block;width:100%;aspect-ratio:16/9;background:#000}#welcomeVid[hidden]{display:none}
+.clip{display:block;width:100%;aspect-ratio:16/9;background:#000}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.facts div{padding:14px 16px;border-left:1px solid #ffffff1a}.facts div:first-child{border-left:0}
+.facts b{display:block;font:400 clamp(22px,5vw,30px)/1.1 "Archivo Black",sans-serif;color:var(--gold);white-space:nowrap}
+.facts span{color:var(--soft);font-size:14px}
+.more{border:1px solid var(--line);border-radius:16px;background:var(--panel)}
+.more summary{min-height:56px;display:flex;align-items:center;gap:10px;padding:0 20px;cursor:pointer;font-weight:700;font-size:17px;list-style:none}
+.more summary::-webkit-details-marker{display:none}
+.more summary::before{content:"+";display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--gold);color:#111;font:400 20px/1 "Archivo Black",sans-serif;flex:none}
+.more[open] summary::before{content:"−"}
+.more summary:focus-visible{outline:3px solid var(--green);outline-offset:2px;border-radius:16px}
+.more .in{padding:0 20px 20px;display:grid;gap:22px}
+.more h3{font:400 22px/1.2 "Archivo Black",sans-serif;margin:0 0 8px}
+.more p{margin:0 0 10px}.more p:last-child{margin:0}
+.mlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0;padding:0;list-style:none}
+.mlist li{background:#0f0e0d;border-left:6px solid var(--gold);border-radius:0 12px 12px 0;padding:12px 16px}
+.mlist li:nth-child(3n+2){border-color:var(--green)}.mlist li:nth-child(3n){border-color:var(--red)}
+.mlist b{display:block;font-size:17px;margin-bottom:2px}.mlist span{color:var(--soft)}
+.asm{border-left:6px solid var(--green);padding:4px 0 4px 16px}
+.asm a{color:var(--gold)}
+@media(max-width:600px){.mlist{grid-template-columns:1fr}.facts{grid-template-columns:1fr}.facts div{border-left:0;border-top:1px solid #ffffff1a}.facts div:first-child{border-top:0}}
 @media(max-width:700px){.two{grid-template-columns:1fr}}
 @media print{nav,header,.kente,.no-print,#wall,#record{display:none!important}body{background:#fff}main{padding:0}}
 </style>
@@ -117,6 +142,45 @@ dialog .share{padding:0 12px 14px;margin:0}
 </nav>
 <main>
   <section id="wall">
+    <div class="welcome">
+      <h2 data-t="welH">Welcome to Evart, Michigan!</h2>
+      <p class="lead" data-t="welLead">Before you watch our greetings, come and meet us. This is the small town your brothers and sisters are writing from.</p>
+      <video id="welcomeVid" controls playsinline preload="metadata" hidden></video>
+      <div class="flight">
+        <video class="clip" id="flightClip" src="assets/evart-flight.mp4" controls playsinline muted preload="metadata" data-ta="clipAlt" aria-label="A hand held up like the Michigan mitten turns into a map, and a plane flies from Evart to Accra"></video>
+        <div class="facts">
+          <div><b data-t="fMi">5,700 miles</b><span data-t="fMiT">about 9,180 km from Evart to Accra, as the crow flies</span></div>
+          <div><b data-t="fHr">4 hours</b><span data-t="fHrT">Evart is behind Accra in August: noon in Accra is 8 a.m. in Evart</span></div>
+          <div><b>27 °C</b><span data-t="fTeT">a warm August day in Evart, about 80 °F, much like Accra</span></div>
+        </div>
+      </div>
+      <details class="more">
+        <summary data-t="more">More about Evart and Michigan</summary>
+        <div class="in">
+          <div>
+            <h3 data-t="townH">Our town</h3>
+            <p data-t="town1"></p>
+            <p data-t="town2"></p>
+          </div>
+          <div>
+            <h3 data-t="miH">Michigan in a few facts</h3>
+            <ul class="mlist">
+              <li><b data-t="m1h"></b><span data-t="m1"></span></li>
+              <li><b data-t="m2h"></b><span data-t="m2"></span></li>
+              <li><b data-t="m3h"></b><span data-t="m3"></span></li>
+              <li><b data-t="m4h"></b><span data-t="m4"></span></li>
+              <li><b data-t="m5h"></b><span data-t="m5"></span></li>
+              <li><b data-t="m6h"></b><span data-t="m6"></span></li>
+            </ul>
+          </div>
+          <div class="asm">
+            <h3 data-t="asmH">Michigan has hosted the brotherhood too</h3>
+            <p data-t="asm1"></p>
+            <p><a href="https://wol.jw.org/en/wol/d/r1/lp-e/1973562" data-t="asmLink">Read about the 1973 assembly in the Watchtower Online Library</a></p>
+          </div>
+        </div>
+      </details>
+    </div>
     <h2 data-t="h2">Greetings to our brothers and sisters in Ghana</h2>
     <p class="lead" data-t="lead">Carried to Accra by Gracen and Lilly. Tap any greeting to play it.</p>
     <a class="reply" href="#reply" data-t="replyBtn">Send a greeting back to Evart</a>
@@ -198,6 +262,7 @@ dialog .share{padding:0 12px 14px;margin:0}
 {
 /* ===== Settings. supabaseKey is the PUBLISHABLE key (safe in a web page). Never put the secret key here. ===== */
 const CONFIG = { siteUrl: "https://pauljlinenfelser-prog.github.io/akwaaba-evart/",
+  welcomeVideo: "",   /* Gracen and Lilly's welcome video: put its file in assets\ and its name here, e.g. "assets/welcome.mp4" */
   supabaseUrl: "https://clrmxwiipwcczmpnbrxj.supabase.co", supabaseKey: "sb_publishable_p7dRBXTAWq0HRuIA14JJOw_exFg20vM" };
 const db = (CONFIG.supabaseUrl && CONFIG.supabaseKey && window.supabase) ? window.supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseKey) : null;
 const MAX_MB = 50;
@@ -288,6 +353,89 @@ const LANGS = {
     sampleTag: "Exemple", onPhone: "Sur ce téléphone", noVideo: " (exemple, sans vidéo)", demoNote: "Mode démo : les premières vignettes sont des exemples, et les salutations enregistrées ici restent sur ce téléphone tant que le stockage en ligne n’est pas connecté.",
     shareText: "Akwaaba ! Salutations vidéo de vos frères et sœurs de la congrégation d’Evart, Michigan, États-Unis : " }
 };
+/* ----- v15: "Welcome to Evart" texts. Twi, Ga and Ewe are DRAFTS like the rest (see the note above). ----- */
+const WELCOME = {
+  en: { welH: "Welcome to Evart, Michigan!", welLead: "Before you watch our greetings, come and meet us. This is the small town your brothers and sisters are writing from.",
+    clipAlt: "A hand held up like the Michigan mitten turns into a map, and a plane flies from Evart to Accra",
+    fMi: "5,700 miles", fMiT: "about 9,180 km from Evart to Accra, as the crow flies", fHr: "4 hours", fHrT: "Evart is behind Accra in August: noon in Accra is 8 a.m. in Evart", fTeT: "a warm August day in Evart, about 80 °F, much like Accra",
+    more: "More about Evart and Michigan", townH: "Our town",
+    town1: "Evart is a small, friendly town of under 2,000 people, right in the middle of Michigan. The Muskegon River runs through it, and it is surrounded by farms, forests and lakes.",
+    town2: "Every July, musicians from all over come to Evart for the Funfest, a big gathering of dulcimer and other acoustic music at the county fairgrounds. In 2027 it is July 15–17, just before Gracen and Lilly travel to Accra.",
+    miH: "Michigan in a few facts",
+    m1h: "Shaped like a mitten", m1: "The main part of Michigan looks like a hand in a glove, so people here hold up a hand to show where they live. Evart is near the middle of the palm.",
+    m2h: "Two peninsulas", m2: "The Mackinac Bridge, about 5 miles (8 km) long, joins the two halves of the state.",
+    m3h: "Four Great Lakes", m3: "Michigan touches four of the five Great Lakes. They are so big you cannot see across them, like looking at the sea.",
+    m4h: "Real snow", m4: "Winters bring deep snow and freezing cold. Children build snowmen, and the lakes can freeze over.",
+    m5h: "The Motor City", m5: "Detroit, in the south-east of the state, is famous for making cars.",
+    m6h: "Cherries and apples", m6: "Michigan grows a great many cherries, apples and blueberries in summer and autumn.",
+    asmH: "Michigan has hosted the brotherhood too", asm1: "In June 1973, more than 52,000 people filled Tiger Stadium in Detroit for the “Divine Victory” International Assembly, with delegates from 31 nations. Now Michigan sends its love to the international convention in Ghana.",
+    asmLink: "Read about the 1973 assembly in the Watchtower Online Library" },
+
+  tw: { welH: "Akwaaba ba Evart, Michigan!", welLead: "Ansa na wobɛhwɛ yɛn nkyia no, bra bɛhyia yɛn. Kurow ketewa a wo nuanom firi mu ni.",
+    clipAlt: "Nsa a wɔama so te sɛ Michigan dan map, na wimhyɛn tu firi Evart kɔ Accra",
+    fMi: "9,180 km", fMiT: "bɛyɛ 5,700 miles firi Evart kɔsi Accra", fHr: "nnɔnhwerew 4", fHrT: "Ɔsanaa (August) mu, Evart akyi Accra: sɛ Accra yɛ owigyinae a, Evart yɛ anɔpa nnɔn 8", fTeT: "Ɔsanaa (August) mu, Evart yɛ hyew te sɛ Accra, bɛyɛ 80 °F",
+    more: "Nsɛm pii fa Evart ne Michigan ho", townH: "Yɛn kurow",
+    town1: "Evart yɛ kurow ketewa a nnipa a wɔte mu nnu 2,000, na ɛwɔ Michigan mfinimfini. Muskegon Asubɔnten no fa mu, na mfuw, kwaeɛ ne atare atwa ho ahyia.",
+    town2: "Afe biara Kitawonsa (July) mu, nnwomtofo firi mmeae pii ba Evart ma Funfest, dulcimer ne nnwom afoforo afahyɛ kɛse. 2027 mu no, ɛyɛ July 15–17, ansa na Gracen ne Lilly atu kɔ Accra.",
+    miH: "Michigan ho nsɛm kakra",
+    m1h: "Ɛte sɛ nsa-kotokuo", m1: "Michigan fã kɛse no te sɛ nsa a wɔahyɛ nsa-kotokuo, enti nnipa ma wɔn nsa so kyerɛ baabi a wɔte. Evart wɔ nsa yam mfinimfini.",
+    m2h: "Asase fã abien", m2: "Mackinac Bridge, a ne tenten bɛyɛ 8 km, na ɛka man no fã abien no bom.",
+    m3h: "Atare Akɛse anan", m3: "Michigan bɔ Atare Akɛse anum no mu anan ho. Wɔsõ araa ma wuntumi nhu ɛfa nohoa, te sɛ po.",
+    m4h: "Sukyerɛmma ankasa", m4: "Awɔw bere mu, sukyerɛmma pii tɔ na awɔw yɛ den. Mmofra de sukyerɛmma yɛ nnipa, na atare no bi mu nsuo yɛ den.",
+    m5h: "Kaa kurow", m5: "Detroit, a ɛwɔ man no anafo apuei fam, agye din wɔ kaa a wɔyɛ hɔ ho.",
+    m6h: "Cherries ne apples", m6: "Michigan dua cherries, apples ne blueberries pii wɔ ahohuru ne ofupɔ bere mu.",
+    asmH: "Michigan nso ahyɛ anuanom nhyiam", asm1: "June 1973 mu, nnipa bɛboro 52,000 behyiaa wɔ Tiger Stadium, Detroit, maa “Divine Victory” Amanaman Ntam Nhyiam no, na nnipa firi aman 31 mu. Afei Michigan de ne dɔ rekɔma amanaman ntam nhyiam a ɛwɔ Ghana no.",
+    asmLink: "Kenkan fa 1973 nhyiam no ho wɔ Watchtower Online Library (Borɔfo kasa)" },
+
+  ga: { welH: "Akwaaba yɛ Evart, Michigan!", welLead: "Dani okwɛ wɔ atuu lɛ, bɛ ni okɛ wɔ akpe. Nɛkɛ maŋ bibioo nɛɛ mli o nyɛmimɛi lɛ kɛjɛ.",
+    clipAlt: "Nine ni awo nɔ tamɔ Michigan tsakeɔ map, ni kɔɔyɔŋ lɛlɛ kɛjɛ Evart kɛyaa Accra",
+    fMi: "9,180 km", fMiT: "aaafee 5,700 miles kɛjɛ Evart kɛyashi Accra", fHr: "ŋmɛlɛtswai 4", fHrT: "Yɛ August mli lɛ, Evart sɛɛ fe Accra: kɛ́ eji shwane yɛ Accra lɛ, eji leebi ŋmɛlɛtswai 8 yɛ Evart", fTeT: "Yɛ August mli lɛ, Evart hiɛ dɔɔ tamɔ Accra, aaafee 80 °F",
+    more: "Saji krokomɛi yɛ Evart kɛ Michigan he", townH: "Wɔmaŋ",
+    town1: "Evart ji maŋ bibioo ni mɛi ni yɔɔ mli lɛ shɛɛɛ 2,000, ni eyɔɔ Michigan teŋ. Muskegon Faa lɛ tsɔɔ mli, ni ŋmɔji, koji kɛ faji bɔle he.",
+    town2: "Afi fɛɛ afi yɛ July mli lɛ, lalatsɛmɛi kɛjɛ hei babaoo baa Evart kɛha Funfest, dulcimer kɛ lalai krokomɛi agbɛjianɔtoo wulu. Yɛ 2027 lɛ, eji July 15–17, dani Gracen kɛ Lilly aya Accra.",
+    miH: "Saji fioo yɛ Michigan he",
+    m1h: "Etamɔ nine-kotoku", m1: "Michigan fã wulu lɛ tamɔ nine ni awo kotoku, no hewɔ lɛ mɛi woɔ amɛ nine nɔ kɛtsɔɔ he ni amɛyɔɔ. Evart yɛ nine lɛ teŋ.",
+    m2h: "Shikpɔŋ fãji enyɔ", m2: "Mackinac Bridge, ni elɛŋ aaafee 8 km lɛ, kɛ maŋ lɛ fãji enyɔ lɛ kpɛtaa.",
+    m3h: "Faji Wuji ejwɛ", m3: "Michigan nɔ Faji Wuji enumɔ lɛ ateŋ ejwɛ. Amɛdara aahu akɛ onyɛŋ ona sɛɛ gbɛ lɛ, tamɔ ŋshɔ.",
+    m4h: "Snoo diɛŋtsɛ", m4: "Yɛ fɛŋfɛŋ be mli lɛ, snoo babaoo nuɔ ni fɛŋfɛŋ waa. Gbekɛbii feɔ snoo gbɔmɛi, ni faji lɛ ekomɛi tsɔɔ tamɔ tɛ.",
+    m5h: "Kaaji amaŋ", m5: "Detroit, ni yɔɔ maŋ lɛ wuoyi-bokã gbɛ lɛ, ená gbɛi yɛ kaaji ni afeɔ yɛ jɛmɛ lɛ hewɔ.",
+    m6h: "Cherries kɛ apples", m6: "Michigan duɔ cherries, apples kɛ blueberries babaoo yɛ latsa kɛ ŋmɔ be mli.",
+    asmH: "Michigan hu ehe nyɛmimɛi lɛ", asm1: "Yɛ June 1973 lɛ, mɛi fe 52,000 bakpe yɛ Tiger Stadium, Detroit kɛha “Divine Victory” Majimaji Ateŋ Kpee lɛ, ni mɛi kɛjɛ majimaji 31 mli. Agbɛnɛ Michigan tsuɔ esuɔmɔ kɛyaa majimaji ateŋ kpee ni yɔɔ Ghana lɛ.",
+    asmLink: "Kanemɔ yɛ 1973 kpee lɛ he yɛ Watchtower Online Library (Blɔfo)" },
+
+  ee: { welH: "Woezɔ va Evart, Michigan!", welLead: "Hafi nàkpɔ míaƒe gbedonamewo la, va nàdo go mí. Du sue sia me nɔviwòwo tso.",
+    clipAlt: "Asi si wokɔ ɖe dzi abe Michigan ene trɔ zu map, eye yameʋu dzo tso Evart yi Accra",
+    fMi: "9,180 km", fMiT: "abe 5,700 miles ene tso Evart yi Accra", fHr: "gaƒoƒo 4", fHrT: "Le August me la, Evart le megbe na Accra: ne enye ŋdɔ le Accra la, enye ŋdi gaƒoƒo 8 le Evart", fTeT: "Le August me la, Evart xɔa dzo abe Accra ene, abe 80 °F ene",
+    more: "Nya bubuwo tso Evart kple Michigan ŋu", townH: "Míaƒe du",
+    town1: "Evart nye du sue aɖe si me amewo mesɔ gbɔ wu 2,000 o, eye wòle Michigan ƒe titina. Muskegon Tɔsisi la to edome, eye agblewo, avewo kple tɔwo ƒo xlãe.",
+    town2: "Ƒe sia ƒe le July me la, hadzilawo tso teƒe geɖewo va Evart hena Funfest, si nye dulcimer kple hadzidzi bubuwo ƒe ŋkekenyui gã. Le 2027 me la, enye July 15–17, hafi Gracen kple Lilly naɖo ta Accra.",
+    miH: "Nya ʋɛ aɖewo tso Michigan ŋu",
+    m1h: "Ele abe asigbalẽ ene", m1: "Michigan ƒe akpa gãtɔ le abe asi si wotsɔ asigbalẽ ɖo ene, eyata amewo kɔa woƒe asi ɖe dzi tsɔ fiaa afi si wole. Evart le asime ƒe titina.",
+    m2h: "Anyigba ƒe akpa eve", m2: "Mackinac Bridge, si didi abe 8 km ene, tsɔ dukɔa ƒe akpa eveawo ƒo ƒu.",
+    m3h: "Ta Gã ene", m3: "Michigan ka Ta Gã atɔ̃awo dometɔ ene. Wololo ale gbegbe be màte ŋu akpɔ wo ƒe go kemɛ o, abe atsiaƒu ene.",
+    m4h: "Sno vavãtɔ", m4: "Le vuvɔŋɔli me la, sno geɖe dzana eye vuvɔ sesẽ ŋutɔ. Ɖeviwo tsɔa sno wɔa amegbetɔwo, eye tawo dometɔ aɖewo ƒe tsi trɔna zua kpe.",
+    m5h: "Ʋuwo ƒe du", m5: "Detroit, si le dukɔa ƒe anyiehe-ɣedzeƒe gome, xɔ ŋkɔ le ʋu siwo wowɔna le afi ma ta.",
+    m6h: "Cherries kple apples", m6: "Michigan dea cherries, apples kple blueberries geɖe le dzomeŋɔli kple haƒoƒoɣi.",
+    asmH: "Michigan hã xɔ nɔviwo ƒe takpekpe", asm1: "Le June 1973 me la, ame siwo wu 52,000 ƒo ƒu ɖe Tiger Stadium, Detroit, hena “Divine Victory” Dukɔwo Dome Takpekpe la, kple ame siwo tso dukɔ 31 me. Fifia Michigan ɖoa eƒe lɔlɔ̃ ɖe dukɔwo dome takpekpe si le Ghana.",
+    asmLink: "Xlẽ nu tso 1973 takpekpe la ŋu le Watchtower Online Library (Eŋlisigbe)" },
+
+  fr: { welH: "Bienvenue à Evart, Michigan !", welLead: "Avant de regarder nos salutations, venez faire notre connaissance. Voici la petite ville d’où vous écrivent vos frères et sœurs.",
+    clipAlt: "Une main levée comme la moufle du Michigan devient une carte, et un avion vole d’Evart à Accra",
+    fMi: "9 180 km", fMiT: "environ 5 700 miles d’Evart à Accra, à vol d’oiseau", fHr: "4 heures", fHrT: "En août, Evart a 4 heures de retard sur Accra : midi à Accra, 8 h à Evart", fTeT: "une chaude journée d’août à Evart, environ 80 °F, comme à Accra",
+    more: "En savoir plus sur Evart et le Michigan", townH: "Notre ville",
+    town1: "Evart est une petite ville accueillante de moins de 2 000 habitants, en plein centre du Michigan. La rivière Muskegon la traverse, et elle est entourée de fermes, de forêts et de lacs.",
+    town2: "Chaque juillet, des musiciens de partout viennent à Evart pour le Funfest, un grand rassemblement de dulcimer et d’autres musiques acoustiques au champ de foire du comté. En 2027, c’est du 15 au 17 juillet, juste avant le voyage de Gracen et Lilly à Accra.",
+    miH: "Le Michigan en quelques faits",
+    m1h: "En forme de moufle", m1: "La partie principale du Michigan ressemble à une main gantée : ici, on lève la main pour montrer où l’on habite. Evart est près du milieu de la paume.",
+    m2h: "Deux péninsules", m2: "Le pont Mackinac, long d’environ 8 km, relie les deux moitiés de l’État.",
+    m3h: "Quatre Grands Lacs", m3: "Le Michigan touche quatre des cinq Grands Lacs. Ils sont si grands qu’on ne voit pas l’autre rive, comme la mer.",
+    m4h: "De la vraie neige", m4: "L’hiver apporte beaucoup de neige et un froid glacial. Les enfants font des bonshommes de neige, et les lacs peuvent geler.",
+    m5h: "La ville de l’automobile", m5: "Detroit, au sud-est de l’État, est célèbre pour la fabrication de voitures.",
+    m6h: "Cerises et pommes", m6: "Le Michigan produit beaucoup de cerises, de pommes et de myrtilles en été et en automne.",
+    asmH: "Le Michigan a aussi accueilli nos frères", asm1: "En juin 1973, plus de 52 000 personnes ont rempli le Tiger Stadium de Detroit pour l’assemblée internationale « Victoire divine », avec des délégués de 31 pays. Aujourd’hui, le Michigan envoie son amour à l’assemblée internationale du Ghana.",
+    asmLink: "Lire sur l’assemblée de 1973 dans la Bibliothèque en ligne Watchtower (en anglais)" }
+};
+for (const k in WELCOME) Object.assign(LANGS[k], WELCOME[k]);
 let lang = "en";
 try { const s = localStorage.getItem("akwaabaLang"); if (LANGS[s]) lang = s; } catch (_) {}
 const t = k => (LANGS[lang] && LANGS[lang][k]) || LANGS.en[k];
@@ -296,6 +444,7 @@ function applyLang() {
   $("draftNote").textContent = t("draftNote"); $("draftNote").hidden = !t("draftNote");
   setQrNote();
   document.querySelectorAll("[data-t]").forEach(el => { el.textContent = t(el.dataset.t); });
+  document.querySelectorAll("[data-ta]").forEach(el => el.setAttribute("aria-label", t(el.dataset.ta)));
   document.querySelectorAll("#langs button").forEach(b => b.setAttribute("aria-pressed", b.dataset.l === lang));
   shareBar($("wallShare"));
   $("recH2").textContent = t(mode === "ghana" ? "recH2Reply" : "recH2");
@@ -307,6 +456,14 @@ $("langs").addEventListener("click", e => {
   lang = b.dataset.l; try { localStorage.setItem("akwaabaLang", lang); } catch (_) {}
   applyLang();
 });
+/* v15: Gracen and Lilly's welcome video (shows only when CONFIG.welcomeVideo is set), and the flight clip plays once when it comes into view */
+if (CONFIG.welcomeVideo) { $("welcomeVid").src = CONFIG.welcomeVideo; $("welcomeVid").hidden = false; }
+if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const clipIO = new IntersectionObserver(es => {
+    if (es[0].isIntersecting) { clipIO.disconnect(); const p = $("flightClip").play(); if (p && p.catch) p.catch(() => {}); }
+  }, { threshold: .6 });
+  clipIO.observe($("flightClip"));
+}
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const initials = n => n.replace(/^Sample:\s*/, "").split(/\s+/).filter(w => /^[A-Z]/.test(w)).slice(0, 2).map(w => w[0]).join("") || "♥";
 
