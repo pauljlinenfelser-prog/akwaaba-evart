@@ -1,7 +1,7 @@
 /* Akwaaba from Evart - small service worker so phones can install the pages as apps.
    Pages from this site: always try the internet first (so updates show at once), fall back to the
    last saved copy when offline. Videos and Supabase requests are never cached here. */
-const CACHE = "akwaaba-v15";
+const CACHE = "akwaaba-v16";
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil(
   caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())
